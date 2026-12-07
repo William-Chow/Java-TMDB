@@ -5,5 +5,5 @@
         activities call enableEdgeToEdge(), and those colour attributes are deprecated in API 35.
         DayNight picks the light or dark window background, so values-night needs no copy.
     -->
-    <style name="Theme.JavaTMDB" parent="Theme.Material3.DayNight.NoActionBar" />
+    <style name="Theme.Layar" parent="Theme.Material3.DayNight.NoActionBar" />
 </resources>

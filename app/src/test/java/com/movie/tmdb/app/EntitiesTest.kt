@@ -1,7 +1,7 @@
 package com.movie.tmdb.app
 
 import com.movie.tmdb.app.data.toCacheEntity
-import com.movie.tmdb.app.data.toFavoriteEntity
+import com.movie.tmdb.app.data.toWatchlistEntity
 import com.movie.tmdb.app.data.toMovie
 import com.movie.tmdb.app.model.Movie
 import org.junit.Assert.assertEquals
@@ -37,8 +37,8 @@ class EntitiesTest {
     }
 
     @Test
-    fun `favorites round-trip the list fields`() {
-        val entity = movie.toFavoriteEntity(addedAt = 99L)
+    fun `watchlist rows round-trip the list fields`() {
+        val entity = movie.toWatchlistEntity(addedAt = 99L)
 
         assertEquals(42, entity.id)
         assertEquals(99L, entity.addedAt)
@@ -49,7 +49,7 @@ class EntitiesTest {
     fun `both tables store the same summary for a movie`() {
         assertEquals(
             movie.toCacheEntity("popular", 0, 1).summary,
-            movie.toFavoriteEntity(0L).summary
+            movie.toWatchlistEntity(0L).summary
         )
     }
 }

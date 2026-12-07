@@ -20,8 +20,10 @@ android {
         applicationId "com.movie.tmdb.app"
         minSdk 28
         targetSdk 36
-        versionCode 5
-        versionName "5.0"
+        // 6.0 renames the listing to "Layar: Movie Watchlist" and drops AdMob: TMDB's API terms
+        // treat ad revenue from their data as commercial use, which needs a paid agreement.
+        versionCode 6
+        versionName "6.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -81,6 +83,11 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+android.sourceSets {
+    // MigrationTestHelper reads the exported schemas from the test APK's assets.
+    androidTest.assets.srcDirs += files("$projectDir/schemas")
+}
+
 // A release without the key still builds, then 401s on every request; refuse to package one.
 // Debug builds keep working without it.
 def verifyTmdbApiKey = tasks.register('verifyTmdbApiKey') {
@@ -121,9 +128,9 @@ dependencies {
     implementation libs.converter.gson
     implementation libs.logging.interceptor
 
-    // Admob, plus Google's consent SDK (UMP) for EEA/UK/Swiss users
-    implementation libs.play.services.ads
-    implementation libs.user.messaging.platform
+    // Daily check that tells the user when a watchlist movie starts streaming in their country
+    implementation libs.androidx.work.runtime.ktx
+    androidTestImplementation libs.androidx.room.testing
 
     debugImplementation libs.androidx.compose.ui.tooling
 }

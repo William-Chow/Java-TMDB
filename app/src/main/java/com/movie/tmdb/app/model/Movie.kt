@@ -74,7 +74,10 @@ data class Movie(
     val videos: Videos? = null,
 
     @SerializedName("similar")
-    val similar: Result? = null
+    val similar: Result? = null,
+
+    @SerializedName("watch/providers")
+    val watchProviders: WatchProviders? = null
 ) {
     val trailerUrl: String?
         get() = videos?.results

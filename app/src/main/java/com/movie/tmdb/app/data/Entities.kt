@@ -22,6 +22,7 @@ data class MovieSummary(
 /**
  * One page-ordered slice of a TMDB list, kept so the app opens with content while offline.
  * [position] preserves the server's ordering, which neither id nor rating reproduces.
+ * [category] is a cache key: the list, plus the country and language it was fetched for.
  */
 @Entity(tableName = "cached_movies", primaryKeys = ["category", "id"])
 data class CachedMovieEntity(
@@ -32,16 +33,33 @@ data class CachedMovieEntity(
     @Embedded val summary: MovieSummary
 )
 
-@Entity(tableName = "favorites")
-data class FavoriteEntity(
+/**
+ * A saved movie: "to watch" while [watchedAt] is null, "watched" after. Version 1 called this
+ * table `favorites`; MIGRATION_1_2 renames it, so favorites saved before 6.0 become "to watch".
+ */
+@Entity(tableName = "watchlist")
+data class WatchlistEntity(
     @PrimaryKey val id: Int,
     @Embedded val summary: MovieSummary,
-    val addedAt: Long
+    val addedAt: Long,
+    val watchedAt: Long? = null,
+    /**
+     * Where it streams, as last seen: a JSON array of providers (see StreamingSnapshot), for the
+     * badge on the watchlist and to notice when a new service picks the film up. Null until the
+     * first check, so that first check never notifies.
+     */
+    val streaming: String? = null,
+    /** The country [streaming] is for; a change of country starts over without notifying. */
+    val streamingRegion: String? = null,
+    val streamingCheckedAt: Long? = null
 )
+
+/** One row of [WatchlistDao.observeStates]: enough for the bookmark icons in the grids. */
+data class WatchState(val id: Int, val watchedAt: Long?)
 
 fun CachedMovieEntity.toMovie() = summary.toMovie(id)
 
-fun FavoriteEntity.toMovie() = summary.toMovie(id)
+fun WatchlistEntity.toMovie() = summary.toMovie(id)
 
 fun Movie.toCacheEntity(category: String, position: Int, page: Int) = CachedMovieEntity(
     category = category,
@@ -51,9 +69,9 @@ fun Movie.toCacheEntity(category: String, position: Int, page: Int) = CachedMovi
     summary = toSummary()
 )
 
-fun Movie.toFavoriteEntity(addedAt: Long) = FavoriteEntity(id = id, summary = toSummary(), addedAt = addedAt)
+fun Movie.toWatchlistEntity(addedAt: Long) = WatchlistEntity(id = id, summary = toSummary(), addedAt = addedAt)
 
-private fun Movie.toSummary() = MovieSummary(
+fun Movie.toSummary() = MovieSummary(
     title = title,
     originalTitle = originalTitle,
     posterPath = posterPath,

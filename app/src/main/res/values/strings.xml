@@ -1,43 +1,114 @@
 <resources>
-    <string name="app_name">JavaTMDB</string>
+    <string name="app_name" translatable="false">Layar</string>
 
+    <!-- Bottom navigation -->
+    <string name="nav_discover">Discover</string>
+    <string name="nav_watchlist">Watchlist</string>
+    <string name="nav_more">More</string>
+
+    <!-- Discover -->
     <string name="search_movies">Search movies</string>
-    <string name="movie_details">Movie details</string>
-    <string name="back">Back</string>
-    <string name="retry">Retry</string>
-    <string name="privacy_settings">Privacy settings</string>
-    <string name="privacy_policy">Privacy policy</string>
-    <string name="more_options">More options</string>
-    <string name="no_browser_app">No app available to open the link.</string>
-    <!-- Same page Google Play and AdMob link to; Play also requires it to be reachable in the app. -->
-    <string name="privacy_policy_url" translatable="false">https://github.com/William-Chow/Java-TMDB/blob/main/docs/privacy-policy.md</string>
-    <string name="press_back_again">Press back again to leave the app.</string>
+    <string name="category_my_services">On my services</string>
+    <string name="category_popular">Popular</string>
+    <string name="category_now_playing">In cinemas</string>
+    <string name="category_upcoming">Coming soon</string>
+    <string name="category_top_rated">Top rated</string>
+    <string name="services_prompt_title">What can you watch tonight in %1$s?</string>
+    <string name="services_prompt_body">Pick the streaming services you pay for, and this tab shows the films they carry right now.</string>
+    <string name="choose_services">Choose my services</string>
     <string name="no_results_for">No results for \"%1$s\"</string>
     <string name="no_movies">No movies to show</string>
+    <string name="no_movies_on_services">Your services list no films for %1$s right now. Try adding another service in More.</string>
     <string name="poster_of">Poster of %1$s</string>
-    <string name="released_on">Released %1$s</string>
-    <string name="rating_format">%1$.1f / 10 (%2$d votes)</string>
+    <string name="press_back_again">Press back again to leave the app.</string>
 
-    <string name="category_popular">Popular</string>
-    <string name="category_now_playing">Now Playing</string>
-    <string name="category_top_rated">Top Rated</string>
-    <string name="category_upcoming">Upcoming</string>
-    <string name="tab_favorites">Favorites</string>
+    <!-- Watchlist -->
+    <string name="tab_to_watch">To watch (%1$d)</string>
+    <string name="tab_watched">Watched (%1$d)</string>
+    <string name="add_to_watchlist">Add to watchlist</string>
+    <string name="remove_from_watchlist">Remove from watchlist</string>
+    <string name="on_watchlist">On watchlist</string>
+    <string name="mark_watched">Mark watched</string>
+    <string name="mark_unwatched">Move back to To watch</string>
+    <string name="watched">Watched</string>
+    <string name="pick_for_me">Pick for me</string>
+    <string name="empty_to_watch">Nothing saved yet. Tap the bookmark on any film: you\'ll see where it streams in %1$s, and get a note when it arrives on a service.</string>
+    <string name="empty_watched">Films you mark as watched show up here.</string>
+    <string name="browse_movies">Browse films</string>
+    <string name="badge_on_my_services">On %1$s</string>
+    <string name="badge_streaming_on">Streaming on %1$s</string>
+    <string name="badge_not_streaming">Not streaming in %1$s yet</string>
+    <string name="saved_snackbar">Saved. We\'ll let you know when it starts streaming in %1$s.</string>
 
-    <string name="add_to_favorites">Add to favorites</string>
-    <string name="remove_from_favorites">Remove from favorites</string>
-    <string name="no_favorites">No favorites yet. Tap the heart on a movie to save it here.</string>
-
+    <!-- Movie details -->
+    <string name="movie_details">Movie details</string>
+    <string name="back">Back</string>
+    <string name="share_movie">Share</string>
+    <string name="where_to_watch">Where to watch in %1$s</string>
+    <string name="watch_stream">Stream</string>
+    <string name="watch_rent">Rent</string>
+    <string name="watch_buy">Buy</string>
+    <string name="yours">Yours</string>
+    <string name="not_available">Not available to stream, rent or buy in %1$s yet.</string>
+    <string name="not_streaming_yet">Not on any streaming service in %1$s yet.</string>
+    <string name="will_notify">We\'ll tell you when it is.</string>
     <string name="section_cast">Cast</string>
     <string name="section_similar">Similar movies</string>
     <string name="watch_trailer">Watch trailer</string>
     <string name="no_trailer_app">No app available to open the trailer.</string>
     <string name="runtime_minutes">%1$d min</string>
+    <string name="released_on">Released %1$s</string>
+    <string name="rating_format">%1$.1f / 10 (%2$d votes)</string>
+    <string name="share_streaming">%1$s is streaming on %2$s in %3$s.</string>
+    <string name="share_plain">Have you seen %1$s?</string>
+    <string name="share_movie_text">%1$s\n%2$s\n\nFound with Layar, a free movie watchlist: %3$s</string>
 
+    <!-- More -->
+    <string name="section_where_you_watch">Where you watch</string>
+    <string name="setting_country">Country</string>
+    <string name="search_country">Search countries</string>
+    <string name="setting_services">My streaming services</string>
+    <string name="setting_services_none">None chosen</string>
+    <plurals name="services_count">
+        <item quantity="one">%1$d service</item>
+        <item quantity="other">%1$d services</item>
+    </plurals>
+    <string name="services_dialog_title">Your services in %1$s</string>
+    <string name="services_none_in_country">TMDB lists no streaming services for %1$s.</string>
+    <string name="search_services">Search services</string>
+    <string name="section_alerts">Alerts</string>
+    <string name="setting_alerts">Streaming alerts</string>
+    <string name="setting_alerts_summary">Notify me when a film on my watchlist starts streaming in %1$s</string>
+    <string name="setting_alerts_blocked">Notifications are blocked for Layar. Tap to allow them.</string>
+    <string name="section_app">Layar</string>
+    <string name="share_app">Share Layar</string>
+    <string name="share_app_summary">Send it to the friends you watch films with</string>
+    <string name="share_app_text">I use Layar to keep a movie watchlist and see where films stream. It\'s free: %1$s</string>
+    <string name="rate_app">Rate on Google Play</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="about_title">About Layar %1$s</string>
+    <string name="tmdb_name" translatable="false">The Movie Database (TMDB)</string>
+    <!-- Wording required by TMDB's API terms, section 3: shown verbatim in every language. -->
+    <string name="tmdb_notice" translatable="false">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</string>
+    <string name="tmdb_source">Film information and images come from TMDB.</string>
+    <string name="justwatch_notice">Where-to-watch information is provided by JustWatch.</string>
+    <string name="justwatch_short">Streaming data from JustWatch</string>
+    <string name="about_independent">Layar is a free, independent app with no ads. Your watchlist stays on your phone.</string>
+
+    <!-- Alerts -->
+    <string name="alerts_channel_name">Streaming alerts</string>
+    <string name="alerts_channel_description">When a film on your watchlist starts streaming in your country</string>
+    <string name="alert_title">Now streaming: %1$s</string>
+    <string name="alert_text">On %1$s in %2$s</string>
+
+    <!-- Common -->
+    <string name="retry">Retry</string>
+    <string name="done">Done</string>
+    <string name="cancel">Cancel</string>
+    <string name="no_browser_app">No app available to open the link.</string>
+    <!-- Same page Google Play links to; Play also requires it to be reachable in the app. -->
+    <string name="privacy_policy_url" translatable="false">https://github.com/William-Chow/Java-TMDB/blob/main/docs/privacy-policy.md</string>
     <string name="error_no_internet">No internet connection. Please try again.</string>
     <string name="error_network">Network problem. Please try again.</string>
     <string name="error_generic">Something went wrong. Please try again later.</string>
-
-    <string name="admob_id">ca-app-pub-4541063798492496~6327587975</string>
-    <string name="admob_banner_ad_unit_id">ca-app-pub-4541063798492496/8685006624</string>
 </resources>

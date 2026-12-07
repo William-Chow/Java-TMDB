@@ -5,13 +5,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.movie.tmdb.app.data.TmdbDatabase
 import com.movie.tmdb.app.data.toCacheEntity
-import com.movie.tmdb.app.data.toFavoriteEntity
+import com.movie.tmdb.app.data.toWatchlistEntity
 import com.movie.tmdb.app.model.Movie
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -65,19 +66,38 @@ class TmdbDatabaseTest {
     }
 
     @Test
-    fun favoritesRoundTripNewestFirst() = runBlocking {
-        val dao = database.favoriteDao()
-        dao.add(favorite(id = 1, addedAt = 100))
-        dao.add(favorite(id = 2, addedAt = 200))
+    fun watchlistSplitsToWatchAndWatchedNewestFirst() = runBlocking {
+        val dao = database.watchlistDao()
+        dao.upsert(saved(id = 1, addedAt = 100))
+        dao.upsert(saved(id = 2, addedAt = 200))
+        dao.upsert(saved(id = 3, addedAt = 300))
 
-        assertEquals(listOf(2, 1), dao.observeAll().first().map { it.id })
-        assertTrue(dao.isFavorite(1))
+        dao.setWatchedAt(3, 400)
+
+        assertEquals(listOf(2, 1), dao.observeToWatch().first().map { it.id })
+        assertEquals(listOf(3), dao.observeWatched().first().map { it.id })
+        assertEquals(listOf(2, 1), dao.toWatch().map { it.id })
 
         dao.remove(1)
-        assertFalse(dao.isFavorite(1))
-        assertEquals(listOf(2), dao.observeIds().first())
+        assertNull(dao.get(1))
+        assertEquals(setOf(2 to false, 3 to true), dao.observeStates().first().map { it.id to (it.watchedAt != null) }.toSet())
     }
 
-    private fun favorite(id: Int, addedAt: Long) =
-        Movie(id = id, title = "Movie $id").toFavoriteEntity(addedAt)
+    @Test
+    fun streamingSnapshotIsStoredPerFilm() = runBlocking {
+        val dao = database.watchlistDao()
+        dao.upsert(saved(id = 1, addedAt = 100))
+
+        dao.setStreaming(1, "[]", "MY", 500)
+
+        val row = dao.get(1)!!
+        assertEquals("[]", row.streaming)
+        assertEquals("MY", row.streamingRegion)
+        assertEquals(500L, row.streamingCheckedAt)
+        assertFalse(row.watchedAt != null)
+        assertTrue(dao.observeToWatch().first().isNotEmpty())
+    }
+
+    private fun saved(id: Int, addedAt: Long) =
+        Movie(id = id, title = "Movie $id").toWatchlistEntity(addedAt)
 }

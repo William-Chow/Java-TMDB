@@ -1,53 +1,59 @@
 package com.movie.tmdb.app.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 
-private val Purple200 = Color(0xFFBB86FC)
-private val Purple500 = Color(0xFF6200EE)
-private val Purple700 = Color(0xFF3700B3)
-private val Teal200 = Color(0xFF03DAC5)
-private val Teal700 = Color(0xFF018786)
-
-private val LightColors = lightColorScheme(
-    primary = Purple500,
-    onPrimary = Color.White,
-    primaryContainer = Purple700,
-    secondary = Teal700,
-    onSecondary = Color.White
-)
+// Layar's colours, matching the launcher icon: popcorn amber and a cinema-seat coral on a dark
+// screen. Fixed rather than Material You, so the app looks like itself on every phone.
+private val Amber = Color(0xFFF2B035)
+private val AmberDark = Color(0xFF8A5A00)
+private val Coral = Color(0xFFE5533D)
+private val CoralDark = Color(0xFFB3261E)
+private val Screen = Color(0xFF16181F)
+private val ScreenRaised = Color(0xFF20232C)
+private val ScreenHigh = Color(0xFF2B2F3A)
 
 private val DarkColors = darkColorScheme(
-    primary = Purple200,
-    onPrimary = Color.Black,
-    primaryContainer = Purple700,
-    secondary = Teal200,
-    onSecondary = Color.Black
+    primary = Amber,
+    onPrimary = Color(0xFF2A1C00),
+    primaryContainer = Color(0xFF4A3500),
+    onPrimaryContainer = Color(0xFFFFDEA6),
+    secondary = Coral,
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFF5C1A10),
+    onSecondaryContainer = Color(0xFFFFDAD4),
+    background = Screen,
+    onBackground = Color(0xFFE6E1E5),
+    surface = Screen,
+    onSurface = Color(0xFFE6E1E5),
+    surfaceVariant = ScreenHigh,
+    onSurfaceVariant = Color(0xFFC9C5D0),
+    surfaceContainerLowest = Color(0xFF101217),
+    surfaceContainerLow = Color(0xFF1B1E25),
+    surfaceContainer = ScreenRaised,
+    surfaceContainerHigh = Color(0xFF262A33),
+    surfaceContainerHighest = ScreenHigh
+)
+
+private val LightColors = lightColorScheme(
+    primary = AmberDark,
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFFFDEA6),
+    onPrimaryContainer = Color(0xFF2A1C00),
+    secondary = CoralDark,
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFFDAD4),
+    onSecondaryContainer = Color(0xFF410001)
 )
 
 @Composable
-fun JavaTmdbTheme(
+fun LayarTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColors
-        else -> LightColors
-    }
-
-    MaterialTheme(colorScheme = colorScheme, content = content)
+    MaterialTheme(colorScheme = if (darkTheme) DarkColors else LightColors, content = content)
 }

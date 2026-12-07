@@ -31,20 +31,35 @@ interface MovieDao {
 }
 
 @Dao
-interface FavoriteDao {
+interface WatchlistDao {
 
-    @Query("SELECT * FROM favorites ORDER BY addedAt DESC")
-    fun observeAll(): Flow<List<FavoriteEntity>>
+    @Query("SELECT * FROM watchlist WHERE watchedAt IS NULL ORDER BY addedAt DESC")
+    fun observeToWatch(): Flow<List<WatchlistEntity>>
 
-    @Query("SELECT id FROM favorites")
-    fun observeIds(): Flow<List<Int>>
+    @Query("SELECT * FROM watchlist WHERE watchedAt IS NOT NULL ORDER BY watchedAt DESC")
+    fun observeWatched(): Flow<List<WatchlistEntity>>
+
+    @Query("SELECT id, watchedAt FROM watchlist")
+    fun observeStates(): Flow<List<WatchState>>
+
+    @Query("SELECT * FROM watchlist WHERE id = :id")
+    suspend fun get(id: Int): WatchlistEntity?
+
+    @Query("SELECT * FROM watchlist WHERE watchedAt IS NULL ORDER BY addedAt DESC")
+    suspend fun toWatch(): List<WatchlistEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun add(favorite: FavoriteEntity)
+    suspend fun upsert(entry: WatchlistEntity)
 
-    @Query("DELETE FROM favorites WHERE id = :id")
+    @Query("DELETE FROM watchlist WHERE id = :id")
     suspend fun remove(id: Int)
 
-    @Query("SELECT EXISTS(SELECT 1 FROM favorites WHERE id = :id)")
-    suspend fun isFavorite(id: Int): Boolean
+    @Query("UPDATE watchlist SET watchedAt = :watchedAt WHERE id = :id")
+    suspend fun setWatchedAt(id: Int, watchedAt: Long?)
+
+    @Query(
+        "UPDATE watchlist SET streaming = :streaming, streamingRegion = :region, " +
+            "streamingCheckedAt = :checkedAt WHERE id = :id"
+    )
+    suspend fun setStreaming(id: Int, streaming: String?, region: String, checkedAt: Long)
 }

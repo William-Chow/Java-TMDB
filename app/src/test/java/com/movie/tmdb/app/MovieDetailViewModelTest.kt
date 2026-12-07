@@ -3,6 +3,7 @@ package com.movie.tmdb.app
 import com.movie.tmdb.app.data.ConnectivityChecker
 import com.movie.tmdb.app.data.MovieRepository
 import com.movie.tmdb.app.ui.MovieDetailViewModel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -20,12 +21,16 @@ class MovieDetailViewModelTest {
 
     private val api = FakeApi()
     private val movieDao = FakeMovieDao()
-    private val favoriteDao = FakeFavoriteDao()
+    private val watchlistDao = FakeWatchlistDao()
+    private val settings = FakeSettings(region = "MY")
     private var online = true
+    private var language = "en-US"
 
     private fun viewModel(): MovieDetailViewModel {
-        val repository = MovieRepository(api, movieDao, favoriteDao, apiKey = "test-key", now = { 1L })
-        return MovieDetailViewModel(repository, ConnectivityChecker { online })
+        val repository = MovieRepository(
+            api, movieDao, watchlistDao, settings, apiKey = "test-key", now = { 1L }, language = { language }
+        )
+        return MovieDetailViewModel(repository, ConnectivityChecker { online }, settings)
     }
 
     @Test
@@ -84,20 +89,83 @@ class MovieDetailViewModelTest {
     }
 
     @Test
-    fun `favorite state reflects the store both ways`() = runTest(dispatcherRule.dispatcher.scheduler) {
+    fun `watchlist state reflects the store both ways`() = runTest(dispatcherRule.dispatcher.scheduler) {
         api.detailResponse = { movie(42, "Alien") }
 
         val vm = viewModel()
         vm.load(42)
         advanceUntilIdle()
-        assertFalse(vm.uiState.value.isFavorite)
+        assertFalse(vm.uiState.value.isSaved)
 
-        vm.toggleFavorite()
+        vm.toggleWatchlist()
         advanceUntilIdle()
-        assertTrue(vm.uiState.value.isFavorite)
+        assertTrue(vm.uiState.value.isSaved)
+        assertFalse(vm.uiState.value.isWatched)
 
-        vm.toggleFavorite()
+        vm.setWatched(true)
         advanceUntilIdle()
-        assertFalse(vm.uiState.value.isFavorite)
+        assertTrue(vm.uiState.value.isWatched)
+
+        vm.toggleWatchlist()
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.isSaved)
+    }
+
+    @Test
+    fun `saving records today's services as the baseline`() = runTest(dispatcherRule.dispatcher.scheduler) {
+        api.detailResponse = { movie(42, "Alien").copy(watchProviders = providersIn("MY", provider(8, "Netflix"))) }
+
+        val vm = viewModel()
+        vm.load(42)
+        advanceUntilIdle()
+        assertEquals(listOf(8), vm.uiState.value.providers?.streaming?.map { it.id })
+
+        vm.toggleWatchlist()
+        advanceUntilIdle()
+
+        val saved = watchlistDao.rows.value.single()
+        assertEquals("MY", saved.streamingRegion)
+        assertEquals(listOf(8), com.movie.tmdb.app.data.StreamingSnapshot.decode(saved.streaming)?.map { it.id })
+    }
+
+    @Test
+    fun `only the first save asks for the notification permission`() = runTest(dispatcherRule.dispatcher.scheduler) {
+        api.detailResponse = { movie(it) }
+        val vm = viewModel()
+        val events = mutableListOf<com.movie.tmdb.app.ui.DetailEvent>()
+        val collector = backgroundScope.launch { vm.events.collect { events += it } }
+
+        vm.load(1)
+        advanceUntilIdle()
+        vm.toggleWatchlist()
+        advanceUntilIdle()
+        vm.toggleWatchlist() // removed: no event
+        advanceUntilIdle()
+        vm.toggleWatchlist()
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(
+                com.movie.tmdb.app.ui.DetailEvent.Saved(askNotifications = true),
+                com.movie.tmdb.app.ui.DetailEvent.Saved(askNotifications = false)
+            ),
+            events
+        )
+        collector.cancel()
+    }
+
+    @Test
+    fun `an untranslated overview falls back to English`() = runTest(dispatcherRule.dispatcher.scheduler) {
+        language = "es-AR"
+        api.detailResponseIn = { id, lang ->
+            movie(id, "Alien").copy(overview = if (lang == "es-AR") "" else "In space no one can hear you scream.")
+        }
+
+        val vm = viewModel()
+        vm.load(42)
+        advanceUntilIdle()
+
+        assertEquals("In space no one can hear you scream.", vm.uiState.value.movie?.overview)
+        assertEquals(listOf(42 to "es-AR", 42 to "en-US"), api.detailCalls)
     }
 }

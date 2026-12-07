@@ -4,7 +4,6 @@ import com.movie.tmdb.app.data.MovieRepository
 import com.movie.tmdb.app.data.ConnectivityChecker
 import com.movie.tmdb.app.data.toCacheEntity
 import com.movie.tmdb.app.model.MovieCategory
-import com.movie.tmdb.app.ui.ListTab
 import com.movie.tmdb.app.ui.MovieListViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -27,12 +26,15 @@ class MovieListViewModelTest {
 
     private val api = FakeApi()
     private val movieDao = FakeMovieDao()
-    private val favoriteDao = FakeFavoriteDao()
+    private val watchlistDao = FakeWatchlistDao()
+    private val settings = FakeSettings()
     private var online = true
 
     private fun viewModel(): MovieListViewModel {
-        val repository = MovieRepository(api, movieDao, favoriteDao, apiKey = "test-key", now = { 1L })
-        return MovieListViewModel(repository, ConnectivityChecker { online })
+        val repository = MovieRepository(
+            api, movieDao, watchlistDao, settings, apiKey = "test-key", now = { 1L }, language = { "en-US" }
+        )
+        return MovieListViewModel(repository, ConnectivityChecker { online }, settings)
     }
 
     private val popular = (1..20).map(::movie)
@@ -48,7 +50,7 @@ class MovieListViewModelTest {
         assertFalse(vm.uiState.value.isLoading)
         assertNull(vm.uiState.value.fatalError)
         assertTrue(vm.uiState.value.canLoadMore)
-        assertEquals(20, movieDao.countFor(MovieCategory.POPULAR.path))
+        assertEquals(20, movieDao.countFor("popular|en-US"))
     }
 
     @Test
@@ -214,7 +216,7 @@ class MovieListViewModelTest {
         val vm = viewModel()
         advanceUntilIdle()
 
-        vm.onTabSelected(ListTab.Category(MovieCategory.TOP_RATED))
+        vm.onTabSelected(MovieCategory.TOP_RATED)
         advanceUntilIdle()
 
         assertEquals(listOf("popular" to 1, "top_rated" to 1), api.listCalls)
@@ -228,16 +230,12 @@ class MovieListViewModelTest {
 
         val vm = viewModel()
         advanceUntilIdle()
-        assertEquals(ListTab.Category(MovieCategory.POPULAR), vm.uiState.value.tab)
+        assertEquals(MovieCategory.POPULAR, vm.uiState.value.tab)
 
-        vm.onTabSelected(ListTab.Category(MovieCategory.UPCOMING))
+        vm.onTabSelected(MovieCategory.UPCOMING)
         advanceUntilIdle()
-        assertEquals(ListTab.Category(MovieCategory.UPCOMING), vm.uiState.value.tab)
+        assertEquals(MovieCategory.UPCOMING, vm.uiState.value.tab)
 
-        vm.onTabSelected(ListTab.Favorites)
-        advanceUntilIdle()
-        assertEquals(ListTab.Favorites, vm.uiState.value.tab)
-        assertTrue(vm.uiState.value.isFavoritesTab)
     }
 
     /** The grid is keyed on moviesTab; keyed on tab, a fresh grid could lay out the old tab's rows. */
@@ -248,57 +246,34 @@ class MovieListViewModelTest {
 
         val vm = viewModel()
         advanceUntilIdle()
-        assertEquals(ListTab.Category(MovieCategory.POPULAR), vm.uiState.value.moviesTab)
+        assertEquals(MovieCategory.POPULAR, vm.uiState.value.moviesTab)
 
-        vm.onTabSelected(ListTab.Category(MovieCategory.TOP_RATED))
+        vm.onTabSelected(MovieCategory.TOP_RATED)
         // The tab row moves at once, but the rows on screen are still Popular's.
-        assertEquals(ListTab.Category(MovieCategory.TOP_RATED), vm.uiState.value.tab)
-        assertEquals(ListTab.Category(MovieCategory.POPULAR), vm.uiState.value.moviesTab)
+        assertEquals(MovieCategory.TOP_RATED, vm.uiState.value.tab)
+        assertEquals(MovieCategory.POPULAR, vm.uiState.value.moviesTab)
         assertEquals(popular.map { it.id }, vm.uiState.value.movies.map { it.id })
 
         advanceUntilIdle()
-        assertEquals(ListTab.Category(MovieCategory.TOP_RATED), vm.uiState.value.moviesTab)
+        assertEquals(MovieCategory.TOP_RATED, vm.uiState.value.moviesTab)
         assertEquals(topRated.map { it.id }, vm.uiState.value.movies.map { it.id })
-
-        vm.onTabSelected(ListTab.Favorites)
-        advanceUntilIdle()
-        assertEquals(ListTab.Favorites, vm.uiState.value.moviesTab)
     }
 
     @Test
-    fun `toggling a favorite adds then removes it`() = runTest(dispatcherRule.dispatcher.scheduler) {
+    fun `toggling the bookmark saves then removes the movie`() = runTest(dispatcherRule.dispatcher.scheduler) {
         api.listResponse = { _, p -> page(popular, p) }
 
         val vm = viewModel()
         advanceUntilIdle()
 
-        vm.toggleFavorite(popular.first())
+        vm.toggleWatchlist(popular.first())
         advanceUntilIdle()
-        assertEquals(setOf(1), vm.uiState.value.favoriteIds)
+        assertEquals(mapOf(1 to false), vm.uiState.value.watchStates)
 
-        vm.toggleFavorite(popular.first())
+        vm.toggleWatchlist(popular.first())
         advanceUntilIdle()
-        assertTrue(vm.uiState.value.favoriteIds.isEmpty())
+        assertTrue(vm.uiState.value.watchStates.isEmpty())
     }
-
-    @Test
-    fun `favorites tab lists saved movies without hitting the network`() =
-        runTest(dispatcherRule.dispatcher.scheduler) {
-            api.listResponse = { _, p -> page(popular, p) }
-
-            val vm = viewModel()
-            advanceUntilIdle()
-            vm.toggleFavorite(movie(7, "Saved"))
-            advanceUntilIdle()
-
-            val callsBefore = api.listCalls.size
-            vm.onTabSelected(ListTab.Favorites)
-            advanceUntilIdle()
-
-            assertTrue(vm.uiState.value.isFavoritesTab)
-            assertEquals(listOf(7), vm.uiState.value.movies.map { it.id })
-            assertEquals(callsBefore, api.listCalls.size)
-        }
 
     @Test
     fun `a refresh that interrupts the next page clears its spinner`() =
@@ -356,7 +331,7 @@ class MovieListViewModelTest {
                 page(moviesOnPage(p), p, totalPages = 3)
             }
             // A warm cache puts rows on screen while page 1 is still loading.
-            movieDao.insertAll(moviesOnPage(1).mapIndexed { i, m -> m.toCacheEntity("popular", i, 1) })
+            movieDao.insertAll(moviesOnPage(1).mapIndexed { i, m -> m.toCacheEntity("popular|en-US", i, 1) })
 
             val vm = viewModel()
             advanceTimeBy(10)
@@ -393,17 +368,67 @@ class MovieListViewModelTest {
         }
 
     @Test
-    fun `two quick taps on the heart cancel out`() = runTest(dispatcherRule.dispatcher.scheduler) {
+    fun `two quick taps on the bookmark cancel out`() = runTest(dispatcherRule.dispatcher.scheduler) {
         api.listResponse = { _, p -> page(popular, p) }
 
         val vm = viewModel()
         advanceUntilIdle()
 
-        vm.toggleFavorite(popular.first())
-        vm.toggleFavorite(popular.first())
+        vm.toggleWatchlist(popular.first())
+        vm.toggleWatchlist(popular.first())
         advanceUntilIdle()
 
-        assertTrue(vm.uiState.value.favoriteIds.isEmpty())
+        assertTrue(vm.uiState.value.watchStates.isEmpty())
+    }
+
+    @Test
+    fun `on my services asks for services until some are picked`() = runTest(dispatcherRule.dispatcher.scheduler) {
+        api.listResponse = { _, p -> page(popular, p) }
+        api.discoverResponse = { _, p -> page(listOf(movie(500, "Streaming")), p) }
+
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onTabSelected(MovieCategory.ON_MY_SERVICES)
+        advanceUntilIdle()
+
+        assertTrue(vm.uiState.value.needsServices)
+        assertTrue(api.discoverCalls.isEmpty())
+
+        settings.setServiceIds(setOf(8, 119))
+        advanceUntilIdle()
+
+        assertFalse(vm.uiState.value.needsServices)
+        assertEquals(listOf(Triple("MY", "8|119", 1)), api.discoverCalls)
+        assertEquals(listOf(500), vm.uiState.value.movies.map { it.id })
+    }
+
+    @Test
+    fun `users with services start on that tab`() = runTest(dispatcherRule.dispatcher.scheduler) {
+        settings.setServiceIds(setOf(8))
+        api.discoverResponse = { _, p -> page(listOf(movie(500)), p) }
+
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(MovieCategory.ON_MY_SERVICES, vm.uiState.value.tab)
+        assertTrue(api.listCalls.isEmpty())
+        assertEquals(listOf(500), vm.uiState.value.movies.map { it.id })
+    }
+
+    @Test
+    fun `cinema lists follow the country and reload when it changes`() = runTest(dispatcherRule.dispatcher.scheduler) {
+        api.listResponse = { _, p -> page(popular, p) }
+
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onTabSelected(MovieCategory.NOW_PLAYING)
+        advanceUntilIdle()
+        settings.setRegion("AR")
+        advanceUntilIdle()
+
+        assertEquals(listOf("popular" to 1, "now_playing" to 1, "now_playing" to 1), api.listCalls)
+        // Popular is the same everywhere; cinema releases are per country.
+        assertEquals(listOf(null, "MY", "AR"), api.listRegions)
     }
 
     private fun moviesOnPage(p: Int) = ((p - 1) * 20 + 1..p * 20).map(::movie)
