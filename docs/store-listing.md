@@ -2,7 +2,8 @@
 
 Source of truth for the Play Console store listing (package `com.movie.tmdb.app`).
 Limits: title 30, short description 80, full description 4000, release notes 500.
-No third-party service brand names (Play's metadata policy), except the TMDB / JustWatch
+No third-party service brand names and no price/promotion words such as "No ads" in the
+short description (Play's metadata policy), except the TMDB / JustWatch
 credit at the end, which TMDB's terms ask for. The TMDB sentence stays in English in every
 language: it is TMDB's required wording.
 
@@ -14,7 +15,7 @@ Category: **Entertainment** (was Tools). Ads: **No**. Advertising ID: **No**.
 
 **Title:** Layar: Movie Watchlist
 
-**Short description:** Save films to watch and see where they stream in your country. No ads.
+**Short description:** Keep a movie watchlist and see where each film streams in your country.
 
 **Full description:**
 
@@ -57,7 +58,7 @@ Java TMDB is now Layar: Movie Watchlist.
 
 **Title:** Layar: Películas por ver
 
-**Short description:** Guarda películas y mira en qué plataforma verlas en tu país. Sin anuncios.
+**Short description:** Guarda películas por ver y mira en qué plataforma están en tu país.
 
 **Full description:**
 
@@ -100,7 +101,7 @@ Java TMDB ahora es Layar: Películas por ver.
 
 **Title:** Layar: Filmes para assistir
 
-**Short description:** Salve filmes para ver e descubra onde assistir no seu país. Sem anúncios.
+**Short description:** Salve filmes para ver e descubra onde assistir a cada um no seu país.
 
 **Full description:**
 
@@ -143,7 +144,7 @@ Java TMDB agora é Layar: Filmes para assistir.
 
 **Title:** Layar: Senarai Tontonan Filem
 
-**Short description:** Simpan filem dan lihat di mana ia distrim di negara anda. Tiada iklan.
+**Short description:** Simpan filem untuk ditonton dan lihat di mana ia distrim di negara anda.
 
 **Full description:**
 
@@ -186,7 +187,7 @@ Java TMDB kini Layar: Senarai Tontonan Filem.
 
 **Title:** Layar: Daftar Tonton Film
 
-**Short description:** Simpan film dan lihat tempat streamingnya di negaramu. Tanpa iklan.
+**Short description:** Simpan film yang mau ditonton dan lihat tempat streamingnya di negaramu.
 
 **Full description:**
 
@@ -229,7 +230,7 @@ Java TMDB sekarang menjadi Layar: Daftar Tonton Film.
 
 **Title:** Layar：电影待看片单
 
-**Short description:** 收藏想看的电影，查看它在你所在国家的哪个平台能看。无广告。
+**Short description:** 收藏想看的电影，查看它在你所在国家的哪个平台能看。
 
 **Full description:**
 
