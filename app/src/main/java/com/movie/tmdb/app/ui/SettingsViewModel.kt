@@ -10,6 +10,7 @@ import com.movie.tmdb.app.R
 import com.movie.tmdb.app.TmdbApplication
 import com.movie.tmdb.app.data.ConnectivityChecker
 import com.movie.tmdb.app.data.MovieRepository
+import com.movie.tmdb.app.data.ServiceGroups
 import com.movie.tmdb.app.data.SettingsStore
 import com.movie.tmdb.app.model.Provider
 import kotlinx.coroutines.CancellationException
@@ -23,7 +24,10 @@ import kotlinx.coroutines.launch
 /** The services TMDB lists for the user's country, loaded when the picker opens. */
 data class ServicesState(
     val region: String = "",
+    /** What the picker offers: the country's services without the ad tiers of another. */
     val providers: List<Provider> = emptyList(),
+    /** Everything TMDB listed, ad tiers included, for turning ticks into saved ids. */
+    val all: List<Provider> = emptyList(),
     val isLoading: Boolean = false,
     @param:StringRes val error: Int? = null
 )
@@ -51,8 +55,14 @@ class SettingsViewModel(
                 return@launch
             }
             try {
-                val providers = repository.providersInRegion()
-                _services.update { it.copy(providers = providers, isLoading = false) }
+                val all = repository.providersInRegion()
+                _services.update { it.copy(providers = ServiceGroups.pickable(all), all = all, isLoading = false) }
+                // Choices saved before 6.1 lack the ad tiers of the services picked; add them.
+                val saved = settings.serviceIds.value
+                if (saved.isNotEmpty() && region == settings.region.value) {
+                    val expanded = ServiceGroups.expand(saved, all)
+                    if (expanded != saved) settings.setServiceIds(expanded)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -69,7 +79,8 @@ class SettingsViewModel(
 
     fun setRegion(region: String) = settings.setRegion(region)
 
-    fun setServices(ids: Set<Int>) = settings.setServiceIds(ids)
+    /** [ticked]: the ids ticked in the picker; ad tiers of those come along. */
+    fun setServices(ticked: Collection<Int>) = settings.setServiceIds(ServiceGroups.toSave(ticked, _services.value.all))
 
     fun setAlertsEnabled(enabled: Boolean) = settings.setAlertsEnabled(enabled)
 

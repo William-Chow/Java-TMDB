@@ -1,13 +1,13 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older that API 31
-   See https://developer.android.com/about/versions/12/backup-restore
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 11 and older. The watchlist (Room database "tmdb.db", with its WAL files) and the
+    settings (country, services, alerts) are the user's data and go to their Google backup, so a
+    new phone gets them back. WorkManager's own database is left out: restoring its jobs onto
+    another device only confuses it, and the app schedules the daily check again on first start.
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <include domain="database" path="tmdb.db" />
+    <include domain="database" path="tmdb.db-wal" />
+    <include domain="database" path="tmdb.db-shm" />
+    <include domain="sharedpref" path="settings.xml" />
 </full-backup-content>

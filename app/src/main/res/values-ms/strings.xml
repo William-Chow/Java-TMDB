@@ -10,10 +10,10 @@
     <string name="category_upcoming">Akan datang</string>
     <string name="category_top_rated">Penilaian tertinggi</string>
     <string name="services_prompt_title">Apa yang boleh anda tonton malam ini di %1$s?</string>
-    <string name="services_prompt_body">Pilih servis penstriman yang anda langgan, dan tab ini menunjukkan filem yang ada di sana sekarang.</string>
+    <string name="services_prompt_body">Pilih servis penstriman yang anda langgan, dan tab ini menunjukkan apa yang ada di sana sekarang.</string>
     <string name="choose_services">Pilih servis saya</string>
     <string name="no_results_for">Tiada hasil untuk \"%1$s\"</string>
-    <string name="no_movies">Tiada filem untuk dipaparkan</string>
+    <string name="no_movies">Tiada apa-apa untuk dipaparkan</string>
     <string name="no_movies_on_services">Servis anda tiada filem untuk %1$s buat masa ini. Cuba tambah servis lain di Lagi.</string>
     <string name="poster_of">Poster %1$s</string>
     <string name="press_back_again">Tekan kembali sekali lagi untuk keluar.</string>
@@ -26,14 +26,13 @@
     <string name="mark_unwatched">Kembali ke Untuk ditonton</string>
     <string name="watched">Sudah tonton</string>
     <string name="pick_for_me">Pilihkan untuk saya</string>
-    <string name="empty_to_watch">Belum ada yang disimpan. Ketik penanda pada mana-mana filem: anda akan nampak di mana ia distrim di %1$s, dan dapat makluman bila ia tiba di sesuatu servis.</string>
-    <string name="empty_watched">Filem yang anda tanda sudah ditonton akan muncul di sini.</string>
-    <string name="browse_movies">Teroka filem</string>
+    <string name="empty_to_watch">Belum ada yang disimpan. Ketik penanda pada mana-mana filem atau siri: anda akan nampak di mana ia distrim di %1$s, dan dapat makluman bila ia tiba di sesuatu servis.</string>
+    <string name="empty_watched">Filem dan siri yang anda tanda sudah ditonton akan muncul di sini.</string>
+    <string name="browse_movies">Teroka</string>
     <string name="badge_on_my_services">Di %1$s</string>
     <string name="badge_streaming_on">Distrim di %1$s</string>
     <string name="badge_not_streaming">Belum distrim di %1$s</string>
     <string name="saved_snackbar">Disimpan. Kami akan beritahu bila ia mula distrim di %1$s.</string>
-    <string name="movie_details">Butiran filem</string>
     <string name="back">Kembali</string>
     <string name="share_movie">Kongsi</string>
     <string name="where_to_watch">Tempat menonton di %1$s</string>
@@ -45,15 +44,16 @@
     <string name="not_streaming_yet">Belum ada di mana-mana servis penstriman di %1$s.</string>
     <string name="will_notify">Kami akan beritahu anda bila ada.</string>
     <string name="section_cast">Pelakon</string>
-    <string name="section_similar">Filem serupa</string>
+    <string name="section_similar">Lagi seperti ini</string>
     <string name="watch_trailer">Tonton treler</string>
     <string name="no_trailer_app">Tiada aplikasi untuk membuka treler.</string>
     <string name="runtime_minutes">%1$d min</string>
     <string name="released_on">Ditayangkan %1$s</string>
+    <string name="coming_on">Akan tiba %1$s</string>
     <string name="rating_format">%1$.1f / 10 (%2$d undian)</string>
     <string name="share_streaming">%1$s kini distrim di %2$s di %3$s.</string>
     <string name="share_plain">Dah tonton %1$s?</string>
-    <string name="share_movie_text">%1$s\n%2$s\n\nJumpa melalui Layar, senarai filem percuma: %3$s</string>
+    <string name="share_movie_text">%1$s\n%2$s\n\nJumpa melalui Layar, senarai filem &amp; TV percuma: %3$s</string>
     <string name="section_where_you_watch">Tempat anda menonton</string>
     <string name="setting_country">Negara</string>
     <string name="search_country">Cari negara</string>
@@ -64,21 +64,21 @@
     <string name="search_services">Cari servis</string>
     <string name="section_alerts">Makluman</string>
     <string name="setting_alerts">Makluman penstriman</string>
-    <string name="setting_alerts_summary">Beritahu saya bila filem dalam senarai saya mula distrim di %1$s</string>
+    <string name="setting_alerts_summary">Beritahu saya bila sesuatu dalam senarai saya mula distrim di %1$s</string>
     <string name="setting_alerts_blocked">Pemberitahuan Layar disekat. Ketik untuk membenarkannya.</string>
     <string name="section_app">Layar</string>
     <string name="share_app">Kongsi Layar</string>
     <string name="share_app_summary">Hantar kepada kawan yang selalu menonton filem bersama anda</string>
-    <string name="share_app_text">Saya guna Layar untuk simpan senarai filem dan lihat di mana ia distrim. Percuma: %1$s</string>
+    <string name="share_app_text">Saya guna Layar untuk simpan senarai filem dan siri, dan lihat di mana ia distrim. Percuma: %1$s</string>
     <string name="rate_app">Nilai di Google Play</string>
     <string name="privacy_policy">Dasar privasi</string>
     <string name="about_title">Tentang Layar %1$s</string>
-    <string name="tmdb_source">Maklumat dan gambar filem datang daripada TMDB.</string>
+    <string name="tmdb_source">Maklumat dan gambar filem dan siri datang daripada TMDB.</string>
     <string name="justwatch_notice">Maklumat tempat menonton disediakan oleh JustWatch.</string>
     <string name="justwatch_short">Data penstriman daripada JustWatch</string>
     <string name="about_independent">Layar ialah aplikasi percuma dan bebas, tanpa iklan. Senarai anda kekal dalam telefon anda.</string>
     <string name="alerts_channel_name">Makluman penstriman</string>
-    <string name="alerts_channel_description">Bila filem dalam senarai anda mula distrim di negara anda</string>
+    <string name="alerts_channel_description">Bila filem atau siri dalam senarai anda mula distrim di negara anda</string>
     <string name="alert_title">Kini distrim: %1$s</string>
     <string name="alert_text">Di %1$s, %2$s</string>
     <string name="retry">Cuba lagi</string>
@@ -89,7 +89,137 @@
     <string name="error_network">Masalah rangkaian. Sila cuba lagi.</string>
     <string name="error_generic">Ada masalah. Sila cuba sebentar lagi.</string>
     <plurals name="services_count">
-        <item quantity="one">%1$d servis</item>
         <item quantity="other">%1$d servis</item>
+    </plurals>
+
+    <!-- 6.1 -->
+    <string name="report_on_tmdb">Nampak kesilapan? Betulkan di TMDB</string>
+    <string name="genre_all">Semua</string>
+    <string name="genre_action">Aksi</string>
+    <string name="genre_comedy">Komedi</string>
+    <string name="genre_drama">Drama</string>
+    <string name="genre_thriller">Thriller</string>
+    <string name="genre_horror">Seram</string>
+    <string name="genre_romance">Romantik</string>
+    <string name="genre_science_fiction">Sains fiksyen</string>
+    <string name="genre_animation">Animasi</string>
+    <string name="genre_family">Keluarga</string>
+    <string name="genre_documentary">Dokumentari</string>
+    <plurals name="badge_checked_days_ago">
+        <item quantity="other">Disemak %1$d hari lalu</item>
+    </plurals>
+    <string name="import_from_other_apps">Import dari IMDb atau Letterboxd</string>
+    <string name="section_your_list">Senarai anda</string>
+    <string name="import_list">Import senarai</string>
+    <string name="import_list_summary">Dari IMDb, Letterboxd atau sandaran Layar (CSV atau zip)</string>
+    <string name="export_list">Eksport senarai saya</string>
+    <string name="export_list_summary">Simpan sebagai fail CSV yang boleh anda simpan atau buka di mana-mana</string>
+    <string name="import_title">Import</string>
+    <string name="import_reading">Membaca fail…</string>
+    <string name="import_progress">Mencari tajuk: %1$d daripada %2$d</string>
+    <string name="import_done_title">Import selesai</string>
+    <string name="import_not_recognised">Fail itu tidak kelihatan seperti senarai IMDb, Letterboxd atau Layar. Eksport senarai anda sebagai CSV dan pilih fail itu.</string>
+    <string name="import_interrupted">Sambungan terputus separuh jalan. Import fail yang sama sekali lagi untuk menyiapkannya; tiada yang ditambah dua kali.</string>
+    <plurals name="import_added">
+        <item quantity="other">%1$d ditambah ke senarai anda</item>
+    </plurals>
+    <plurals name="import_marked_watched">
+        <item quantity="other">%1$d dipindah ke Sudah ditonton</item>
+    </plurals>
+    <plurals name="import_already_saved">
+        <item quantity="other">%1$d sudah ada dalam senarai anda</item>
+    </plurals>
+    <plurals name="import_unmatched">
+        <item quantity="other">%1$d tidak dijumpai di TMDB:</item>
+    </plurals>
+    <string name="export_title">Eksport</string>
+    <plurals name="export_done">
+        <item quantity="other">%1$d filem disimpan.</item>
+    </plurals>
+    <string name="export_failed">Tidak dapat menyimpan fail. Sila cuba lagi.</string>
+
+    <!-- 7.0: series, people, reminders, ratings and stats -->
+    <string name="search_tv">Cari siri TV</string>
+    <string name="media_movies">Filem</string>
+    <string name="media_tv">Siri TV</string>
+    <string name="category_on_the_air">Sedang ditayang</string>
+    <string name="no_shows_on_services">Servis anda tiada siri untuk %1$s buat masa ini. Cuba tambah servis lain di Lagi.</string>
+    <string name="tv_label">TV</string>
+    <string name="rating_stars">%1$.1f daripada 5 bintang</string>
+    <string name="genre_crime">Jenayah</string>
+    <string name="genre_mystery">Misteri</string>
+    <string name="genre_kids">Kanak-kanak</string>
+    <string name="genre_reality">Realiti</string>
+    <string name="details">Butiran</string>
+    <string name="label_directed_by">Arahan</string>
+    <string name="label_created_by">Dicipta oleh</string>
+    <string name="next_episode">Seterusnya: M%1$d E%2$d pada %3$s</string>
+    <string name="episode_minutes">%1$d min setiap episod</string>
+    <string name="review_title">Macam mana?</string>
+    <string name="review_note">Nota untuk diri sendiri (pilihan)</string>
+    <string name="review_skip">Langkau</string>
+    <string name="review_save">Simpan</string>
+    <string name="review_clear">Kosongkan</string>
+    <string name="rate_n_stars">Beri %1$d daripada 5</string>
+    <string name="rating_out_of_five">%1$.1f / 5</string>
+    <string name="rate_it">Beri penilaian</string>
+    <string name="edit_review">Sunting</string>
+    <string name="watched_on">Ditonton %1$s</string>
+    <string name="section_coming_up">Akan datang</string>
+    <string name="release_cinema">Di pawagam %1$s: %2$s</string>
+    <string name="release_digital">Untuk disewa atau dibeli: %1$s</string>
+    <string name="release_season">Musim %1$d bermula %2$s</string>
+    <string name="release_no_season_date">Belum ada tarikh untuk musim seterusnya.</string>
+    <string name="reminder_on">Peringatan dihidupkan</string>
+    <string name="remind_me">Ingatkan saya</string>
+    <string name="remind_me_hint">Dapat makluman pada hari tayangan, walaupun makluman penstriman dimatikan.</string>
+    <string name="reminder_set_on">Kami akan ingatkan anda pada %1$s.</string>
+    <string name="reminder_set_season">Kami akan beritahu bila musim seterusnya bermula.</string>
+    <string name="reminder_next_season">Musim seterusnya</string>
+    <string name="reminders_channel_name">Peringatan tayangan</string>
+    <string name="reminders_channel_description">Pada hari filem atau musim yang anda minta diingatkan keluar</string>
+    <string name="reminder_cinema">Di pawagam %1$s hari ini</string>
+    <string name="reminder_digital">Boleh disewa atau dibeli di %1$s hari ini</string>
+    <string name="reminder_season">Musim %1$d bermula hari ini</string>
+    <string name="reminder_new_season">Musim baharu bermula hari ini</string>
+    <string name="stats_title">Statistik anda</string>
+    <string name="stats_summary">Apa yang anda tonton setiap tahun, sedia untuk dikongsi</string>
+    <string name="stats_empty">Belum ada yang ditanda sudah ditonton pada %1$d. Filem dan siri yang anda tanda sudah ditonton akan dikira di sini.</string>
+    <string name="stats_share">Kongsi tahun saya</string>
+    <string name="stats_share_text">%1$d saya dalam filem dan TV, dari Layar: %2$s</string>
+    <string name="stats_card_title">%1$d saya: filem &amp; TV</string>
+    <string name="stats_card_footer">Layar · data daripada TMDB</string>
+    <string name="stats_top_genres">Genre teratas</string>
+    <string name="stats_top_pick">Pilihan utama</string>
+    <string name="stats_favourites">Kegemaran anda</string>
+    <string name="person_born">Lahir %1$s</string>
+    <string name="person_born_in">Lahir %1$s di %2$s</string>
+    <string name="person_died">Meninggal dunia %1$s</string>
+    <string name="show_more">Lagi</string>
+    <string name="show_less">Kurang</string>
+    <string name="section_filmography">Filem dan siri</string>
+    <plurals name="seasons_count">
+        <item quantity="other">%1$d musim</item>
+    </plurals>
+    <plurals name="stats_titles_watched">
+        <item quantity="other">tajuk ditonton</item>
+    </plurals>
+    <plurals name="stats_films">
+        <item quantity="other">%1$d filem</item>
+    </plurals>
+    <plurals name="stats_series">
+        <item quantity="other">%1$d siri</item>
+    </plurals>
+    <plurals name="stats_hours">
+        <item quantity="other">jam menonton filem</item>
+    </plurals>
+    <plurals name="stats_average_of">
+        <item quantity="other">purata daripada %1$d penilaian</item>
+    </plurals>
+    <plurals name="stats_missing_runtime">
+        <item quantity="other">%1$d filem tiada tempoh tayangan di TMDB dan tidak dikira dalam jam.</item>
+    </plurals>
+    <plurals name="import_skipped">
+        <item quantity="other">%1$d episod atau item lain dilangkau</item>
     </plurals>
 </resources>

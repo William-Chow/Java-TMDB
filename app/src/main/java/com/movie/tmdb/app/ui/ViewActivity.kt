@@ -2,6 +2,7 @@ package com.movie.tmdb.app.ui
 
 import android.Manifest
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -19,6 +20,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,17 +45,22 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -63,7 +72,11 @@ import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import com.movie.tmdb.app.R
+import com.movie.tmdb.app.data.ReminderKind
+import com.movie.tmdb.app.data.Reminders
 import com.movie.tmdb.app.model.CastMember
+import com.movie.tmdb.app.model.CrewMember
+import com.movie.tmdb.app.model.MediaType
 import com.movie.tmdb.app.model.Movie
 import com.movie.tmdb.app.model.Provider
 import com.movie.tmdb.app.model.RegionProviders
@@ -78,18 +91,16 @@ class ViewActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val movieId = intent?.extras?.getInt(EXTRA_MOVIE_ID, 0) ?: 0
+        val type = MediaType.from(intent?.extras?.getString(EXTRA_MEDIA_TYPE))
 
         setContent {
             LayarTheme {
                 MovieDetailScreen(
+                    type = type,
                     movieId = movieId,
                     onBack = { finish() },
-                    onMovieClick = { movie ->
-                        startActivity(
-                            Intent(this, ViewActivity::class.java)
-                                .putExtra(EXTRA_MOVIE_ID, movie.id)
-                        )
-                    }
+                    onMovieClick = { movie -> startActivity(intent(this, movie.type, movie.id)) },
+                    onPersonClick = { id, name -> startActivity(PersonActivity.intent(this, id, name)) }
                 )
             }
         }
@@ -97,15 +108,23 @@ class ViewActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_MOVIE_ID = "movie_id"
+        const val EXTRA_MEDIA_TYPE = "media_type"
+
+        fun intent(context: Context, type: MediaType, id: Int): Intent =
+            Intent(context, ViewActivity::class.java)
+                .putExtra(EXTRA_MOVIE_ID, id)
+                .putExtra(EXTRA_MEDIA_TYPE, type.path)
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MovieDetailScreen(
+    type: MediaType,
     movieId: Int,
     onBack: () -> Unit,
     onMovieClick: (Movie) -> Unit,
+    onPersonClick: (id: Int, name: String) -> Unit,
     viewModel: MovieDetailViewModel = viewModel(factory = MovieDetailViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -114,7 +133,9 @@ private fun MovieDetailScreen(
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(movieId) { viewModel.load(movieId) }
+    var showReview by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(type, movieId) { viewModel.load(type, movieId) }
 
     // The first save is when "tell me when it streams" makes sense, so that is when Android 13+
     // asks for the notification permission; refusing it only silences the alerts.
@@ -130,6 +151,18 @@ private fun MovieDetailScreen(
                         resources.getString(R.string.saved_snackbar, countryName(viewModel.uiState.value.region))
                     )
                 }
+
+                is DetailEvent.ReminderSet -> {
+                    if (event.askNotifications && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                    snackbarHostState.showSnackbar(
+                        event.date?.let { resources.getString(R.string.reminder_set_on, formatIsoDay(it)) }
+                            ?: resources.getString(R.string.reminder_set_season)
+                    )
+                }
+
+                DetailEvent.AskReview -> showReview = true
             }
         }
     }
@@ -139,7 +172,7 @@ private fun MovieDetailScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = state.movie?.title ?: stringResource(R.string.movie_details),
+                        text = state.movie?.title ?: stringResource(R.string.details),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -213,10 +246,26 @@ private fun MovieDetailScreen(
                             }
                         }
                     },
-                    onMovieClick = onMovieClick
+                    onMovieClick = onMovieClick,
+                    onPersonClick = onPersonClick,
+                    onToggleReminder = viewModel::toggleReminder,
+                    onEditReview = { showReview = true }
                 )
             }
         }
+    }
+
+    val movie = state.movie
+    if (showReview && movie != null) {
+        val entry = state.entry
+        ReviewSheet(
+            title = movie.title ?: movie.originalTitle.orEmpty(),
+            initialRating = entry?.myRating,
+            initialNote = entry?.note,
+            initialWatchedAt = entry?.watchedAt ?: System.currentTimeMillis(),
+            onSave = viewModel::saveReview,
+            onDismiss = { showReview = false }
+        )
     }
 }
 
@@ -228,8 +277,12 @@ private fun MovieDetailContent(
     onSetWatched: (Boolean) -> Unit,
     onOpenLink: (String) -> Unit,
     onPlayTrailer: (String) -> Unit,
-    onMovieClick: (Movie) -> Unit
+    onMovieClick: (Movie) -> Unit,
+    onPersonClick: (id: Int, name: String) -> Unit,
+    onToggleReminder: () -> Unit,
+    onEditReview: () -> Unit
 ) {
+    val tmdbUrl = Utils.tmdbUrl(movie.type, movie.id)
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -240,7 +293,8 @@ private fun MovieDetailContent(
         MoviePoster(
             posterPath = movie.posterPath,
             title = movie.title,
-            modifier = Modifier.fillMaxWidth(0.6f)
+            modifier = Modifier.fillMaxWidth(0.6f),
+            size = ImageSize.LARGE
         )
 
         Text(
@@ -255,6 +309,22 @@ private fun MovieDetailContent(
 
         MetadataRow(movie)
 
+        if (movie.isTv) {
+            movie.createdBy?.takeIf { it.isNotEmpty() }?.let {
+                PeopleLine(R.string.label_created_by, it.take(MAX_DIRECTORS), onPersonClick)
+            }
+            movie.nextEpisode?.takeIf { !it.airDate.isNullOrBlank() }?.let { next ->
+                Text(
+                    text = stringResource(R.string.next_episode, next.seasonNumber, next.episodeNumber, formatIsoDay(next.airDate!!)),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        } else {
+            movie.credits?.directors?.takeIf { it.isNotEmpty() }?.let {
+                PeopleLine(R.string.label_directed_by, it.take(MAX_DIRECTORS), onPersonClick)
+            }
+        }
+
         WatchlistButtons(
             isSaved = state.isSaved,
             isWatched = state.isWatched,
@@ -262,14 +332,25 @@ private fun MovieDetailContent(
             onSetWatched = onSetWatched
         )
 
+        if (state.isWatched) YourReview(state, onEditReview)
+
+        ReleaseSection(movie = movie, state = state, onToggleReminder = onToggleReminder)
+
         WhereToWatch(
             providers = state.providers,
             country = countryName(state.region),
             myServices = state.myServices,
             isSaved = state.isSaved && !state.isWatched,
             onOpen = { url -> onOpenLink(url) },
-            fallbackUrl = Utils.tmdbMovieUrl(movie.id)
+            fallbackUrl = tmdbUrl
         )
+        // TMDB's data is community-edited: the fix for a wrong date or overview is on its page.
+        TextButton(
+            onClick = { onOpenLink(tmdbUrl) },
+            contentPadding = PaddingValues(0.dp)
+        ) {
+            Text(text = stringResource(R.string.report_on_tmdb), style = MaterialTheme.typography.labelMedium)
+        }
 
         movie.genres?.takeIf { it.isNotEmpty() }?.let { genres ->
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -302,14 +383,14 @@ private fun MovieDetailContent(
                 itemsIndexed(
                     cast.take(MAX_CAST),
                     key = { index, member -> member.creditId ?: index }
-                ) { _, member -> CastCard(member) }
+                ) { _, member -> CastCard(member, onClick = { onPersonClick(member.id, member.name.orEmpty()) }) }
             }
         }
 
-        movie.similar?.results?.takeIf { it.isNotEmpty() }?.let { similar ->
+        movie.related.takeIf { it.isNotEmpty() }?.let { similar ->
             SectionHeader(stringResource(R.string.section_similar))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(similar.take(MAX_SIMILAR), key = { it.id }) { related ->
+                items(similar.distinctBy { it.key }.take(MAX_SIMILAR), key = { it.key }) { related ->
                     Column(
                         modifier = Modifier
                             .width(110.dp)
@@ -461,14 +542,26 @@ private fun shareMessage(context: android.content.Context, movie: Movie, state: 
     } else {
         context.getString(R.string.share_plain, name)
     }
-    return context.getString(R.string.share_movie_text, headline, Utils.tmdbMovieUrl(movie.id), Utils.PLAY_STORE_URL)
+    return context.getString(R.string.share_movie_text, headline, Utils.tmdbUrl(movie.type, movie.id), Utils.PLAY_STORE_URL)
 }
 
 @Composable
 private fun MetadataRow(movie: Movie) {
     val parts = buildList {
-        movie.releaseDate?.takeIf { it.isNotBlank() }?.let { add(stringResource(R.string.released_on, it)) }
-        movie.runtime?.takeIf { it > 0 }?.let { add(stringResource(R.string.runtime_minutes, it)) }
+        if (movie.isTv) {
+            val start = movie.releaseDate?.take(4)?.takeIf { it.length == 4 }
+            val end = if (Reminders.isRunning(movie)) "" else movie.lastAirDate?.take(4).orEmpty()
+            if (start != null) add(if (end == start) start else "$start–$end")
+            movie.numberOfSeasons?.takeIf { it > 0 }?.let { add(pluralStringResource(R.plurals.seasons_count, it, it)) }
+            movie.minutes?.let { add(stringResource(R.string.episode_minutes, it)) }
+        } else {
+            movie.releaseDate?.takeIf { it.isNotBlank() }?.let { day ->
+                // TMDB's date is the first release anywhere; a later one reads as "coming".
+                val upcoming = day.take(10) > java.time.LocalDate.now().toString()
+                add(stringResource(if (upcoming) R.string.coming_on else R.string.released_on, formatIsoDay(day)))
+            }
+            movie.runtime?.takeIf { it > 0 }?.let { add(stringResource(R.string.runtime_minutes, it)) }
+        }
         movie.voteAverage?.takeIf { it > 0 }?.let {
             add(stringResource(R.string.rating_format, it, movie.voteCount))
         }
@@ -492,12 +585,13 @@ private fun SectionHeader(title: String) {
 }
 
 @Composable
-private fun CastCard(member: CastMember) {
-    Column(modifier = Modifier.width(96.dp)) {
+private fun CastCard(member: CastMember, onClick: () -> Unit) {
+    Column(modifier = Modifier.width(96.dp).clickable(onClick = onClick)) {
         MoviePoster(
             posterPath = member.profilePath,
             title = member.name,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            size = ImageSize.SMALL
         )
         Text(
             text = member.name.orEmpty(),
@@ -518,5 +612,109 @@ private fun CastCard(member: CastMember) {
     }
 }
 
+/** "Directed by Joel Coen, Ethan Coen": each name opens that person's page. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PeopleLine(label: Int, people: List<CrewMember>, onPersonClick: (id: Int, name: String) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = stringResource(label),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(vertical = 6.dp)
+        )
+        people.forEachIndexed { index, person ->
+            val name = person.name.orEmpty()
+            Text(
+                text = if (index < people.lastIndex) "$name," else name,
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .clickable { onPersonClick(person.id, name) }
+                    .padding(vertical = 6.dp)
+            )
+        }
+    }
+}
+
+/** The user's stars, note and date for a watched title, with a way to change them. */
+@Composable
+private fun YourReview(state: MovieDetailUiState, onEdit: () -> Unit) {
+    val entry = state.entry ?: return
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            entry.myRating?.let { RatingStars(halfStars = it, size = 20.dp) }
+            TextButton(onClick = onEdit, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                Icon(painterResource(R.drawable.ic_edit), contentDescription = null, modifier = Modifier.size(16.dp))
+                Text(
+                    text = stringResource(if (entry.myRating == null && entry.note == null) R.string.rate_it else R.string.edit_review),
+                    modifier = Modifier.padding(start = 6.dp)
+                )
+            }
+        }
+        entry.note?.let {
+            Text(text = "“$it”", style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
+        }
+        entry.watchedAt?.let {
+            Text(
+                text = stringResource(R.string.watched_on, formatDay(it)),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/**
+ * What's still to come in the user's country (cinema, rent or buy, a new season), and "Remind
+ * me", which waits for each in turn. A series still being made can be followed before its next
+ * season has a date.
+ */
+@Composable
+private fun ReleaseSection(movie: Movie, state: MovieDetailUiState, onToggleReminder: () -> Unit) {
+    val upcoming = state.upcoming
+    val reminder = state.reminder
+    if (upcoming.isEmpty() && reminder == null && !state.canRemind) return
+
+    SectionHeader(stringResource(R.string.section_coming_up))
+    upcoming.forEach { release ->
+        Text(
+            text = when (release.kind) {
+                ReminderKind.CINEMA -> stringResource(R.string.release_cinema, countryName(state.region), formatIsoDay(release.date))
+                ReminderKind.DIGITAL -> stringResource(R.string.release_digital, formatIsoDay(release.date))
+                ReminderKind.SEASON -> stringResource(R.string.release_season, release.season ?: 0, formatIsoDay(release.date))
+            },
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
+    if (upcoming.isEmpty() && movie.isTv) {
+        Text(text = stringResource(R.string.release_no_season_date), style = MaterialTheme.typography.bodyMedium)
+    }
+    if (reminder != null || state.canRemind) {
+        val on = reminder != null
+        if (on) {
+            FilledTonalButton(onClick = onToggleReminder) {
+                Icon(painterResource(R.drawable.ic_notifications), contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(stringResource(R.string.reminder_on), modifier = Modifier.padding(start = 8.dp))
+            }
+        } else {
+            OutlinedButton(onClick = onToggleReminder) {
+                Icon(painterResource(R.drawable.ic_notifications_none), contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(stringResource(R.string.remind_me), modifier = Modifier.padding(start = 8.dp))
+            }
+        }
+        Text(
+            text = when {
+                !on -> stringResource(R.string.remind_me_hint)
+                reminder?.date != null -> stringResource(R.string.reminder_set_on, formatIsoDay(reminder.date))
+                else -> stringResource(R.string.reminder_set_season)
+            },
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
 private const val MAX_CAST = 15
 private const val MAX_SIMILAR = 15
+private const val MAX_DIRECTORS = 3

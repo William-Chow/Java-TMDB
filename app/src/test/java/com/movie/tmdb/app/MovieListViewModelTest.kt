@@ -3,6 +3,8 @@ package com.movie.tmdb.app
 import com.movie.tmdb.app.data.MovieRepository
 import com.movie.tmdb.app.data.ConnectivityChecker
 import com.movie.tmdb.app.data.toCacheEntity
+import androidx.lifecycle.SavedStateHandle
+import com.movie.tmdb.app.model.GenreFilter
 import com.movie.tmdb.app.model.MovieCategory
 import com.movie.tmdb.app.ui.MovieListViewModel
 import kotlinx.coroutines.delay
@@ -30,11 +32,11 @@ class MovieListViewModelTest {
     private val settings = FakeSettings()
     private var online = true
 
-    private fun viewModel(): MovieListViewModel {
+    private fun viewModel(savedState: SavedStateHandle = SavedStateHandle()): MovieListViewModel {
         val repository = MovieRepository(
             api, movieDao, watchlistDao, settings, apiKey = "test-key", now = { 1L }, language = { "en-US" }
         )
-        return MovieListViewModel(repository, ConnectivityChecker { online }, settings)
+        return MovieListViewModel(repository, ConnectivityChecker { online }, settings, savedState)
     }
 
     private val popular = (1..20).map(::movie)
@@ -268,7 +270,7 @@ class MovieListViewModelTest {
 
         vm.toggleWatchlist(popular.first())
         advanceUntilIdle()
-        assertEquals(mapOf(1 to false), vm.uiState.value.watchStates)
+        assertEquals(mapOf("movie:1" to false), vm.uiState.value.watchStates)
 
         vm.toggleWatchlist(popular.first())
         advanceUntilIdle()
@@ -429,6 +431,45 @@ class MovieListViewModelTest {
         assertEquals(listOf("popular" to 1, "now_playing" to 1, "now_playing" to 1), api.listCalls)
         // Popular is the same everywhere; cinema releases are per country.
         assertEquals(listOf(null, "MY", "AR"), api.listRegions)
+    }
+
+    @Test
+    fun `a genre narrows on my services and is cached apart`() = runTest(dispatcherRule.dispatcher.scheduler) {
+        settings.setServiceIds(setOf(8))
+        api.discoverResponse = { _, p -> page(listOf(movie(500)), p) }
+
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onGenreSelected(GenreFilter.COMEDY.movieId)
+        advanceUntilIdle()
+        vm.onGenreSelected(null)
+        advanceUntilIdle()
+
+        assertEquals(listOf(null, "35", null), api.discoverGenres)
+        assertEquals(1, movieDao.countFor("services|MY|en-US|8"))
+        assertEquals(1, movieDao.countFor("services|MY|en-US|8|g35"))
+        assertNull(vm.uiState.value.genreId)
+    }
+
+    @Test
+    fun `tab, search and genre come back after the process is killed`() = runTest(dispatcherRule.dispatcher.scheduler) {
+        settings.setServiceIds(setOf(8))
+        api.searchResponse = { q, p -> page(listOf(movie(99, q)), p) }
+        val saved = SavedStateHandle()
+
+        val first = viewModel(saved)
+        first.onGenreSelected(GenreFilter.HORROR.movieId)
+        first.onTabSelected(MovieCategory.TOP_RATED)
+        first.onQueryChange("alien")
+        advanceUntilIdle()
+
+        val restored = viewModel(saved)
+        advanceUntilIdle()
+
+        assertEquals(MovieCategory.TOP_RATED, restored.uiState.value.tab)
+        assertEquals("alien", restored.uiState.value.query)
+        assertEquals(GenreFilter.HORROR.movieId, restored.uiState.value.genreId)
+        assertTrue(restored.uiState.value.isSearchResult)
     }
 
     private fun moviesOnPage(p: Int) = ((p - 1) * 20 + 1..p * 20).map(::movie)

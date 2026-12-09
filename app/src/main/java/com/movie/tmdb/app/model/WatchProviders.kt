@@ -50,8 +50,19 @@ data class Provider(
     val logoPath: String? = null,
 
     @SerializedName("display_priority")
-    val displayPriority: Int = Int.MAX_VALUE
-)
+    val displayPriority: Int = Int.MAX_VALUE,
+
+    /**
+     * Only in `watch/providers/movie`: the service's rank in each country. [displayPriority] there
+     * is a global rank (in the US it puts Filmtap first and Disney Plus 37th), so a country's list
+     * must be ordered by this instead.
+     */
+    @SerializedName("display_priorities")
+    val displayPriorities: Map<String, Int>? = null
+) {
+    /** Rank in [region], falling back to the global rank where TMDB gives none. */
+    fun priorityIn(region: String): Int = displayPriorities?.get(region) ?: displayPriority
+}
 
 /** `watch/providers/movie?watch_region=XX`: every service TMDB knows in that country. */
 data class ProviderList(

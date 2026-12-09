@@ -71,6 +71,7 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MoreScreen(
+    onOpenStats: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
 ) {
@@ -113,6 +114,11 @@ fun MoreScreen(
         ServicesDialog(viewModel = viewModel, onDismiss = { showServices = false })
     }
 
+    val transferViewModel: TransferViewModel = viewModel(factory = TransferViewModel.Factory)
+    val startImport = rememberImportLauncher(transferViewModel)
+    val startExport = rememberExportLauncher(transferViewModel)
+    TransferDialogs(transferViewModel)
+
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
@@ -145,6 +151,24 @@ fun MoreScreen(
                 },
                 trailingContent = { Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null) },
                 modifier = Modifier.clickable { showServices = true }
+            )
+
+            HorizontalDivider()
+            SectionLabel(stringResource(R.string.section_your_list))
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.stats_title)) },
+                supportingContent = { Text(stringResource(R.string.stats_summary)) },
+                modifier = Modifier.clickable(onClick = onOpenStats)
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.import_list)) },
+                supportingContent = { Text(stringResource(R.string.import_list_summary)) },
+                modifier = Modifier.clickable(onClick = startImport)
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.export_list)) },
+                supportingContent = { Text(stringResource(R.string.export_list_summary)) },
+                modifier = Modifier.clickable(onClick = startExport)
             )
 
             HorizontalDivider()
@@ -360,7 +384,7 @@ fun ServicesDialog(viewModel: SettingsViewModel, onDismiss: () -> Unit) {
             TextButton(
                 enabled = !state.isLoading && state.error == null,
                 onClick = {
-                    viewModel.setServices(picked.toSet())
+                    viewModel.setServices(picked)
                     onDismiss()
                 }
             ) { Text(stringResource(R.string.done)) }

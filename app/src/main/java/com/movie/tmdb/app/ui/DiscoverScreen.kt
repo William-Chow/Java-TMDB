@@ -6,17 +6,24 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
@@ -43,6 +50,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.movie.tmdb.app.R
+import com.movie.tmdb.app.model.GenreFilter
+import com.movie.tmdb.app.model.MediaType
 import com.movie.tmdb.app.model.Movie
 import com.movie.tmdb.app.model.MovieCategory
 
@@ -74,7 +83,18 @@ fun DiscoverScreen(
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                actions = {
+                    MediaTypeSwitch(
+                        selected = state.mediaType,
+                        onSelected = viewModel::onMediaTypeSelected,
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                }
+            )
+        },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { innerPadding ->
         Column(
@@ -82,18 +102,25 @@ fun DiscoverScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            CategoryTabs(selected = state.tab, onSelected = viewModel::onTabSelected)
+            CategoryTabs(type = state.mediaType, selected = state.tab, onSelected = viewModel::onTabSelected)
 
             OutlinedTextField(
                 value = state.query,
                 onValueChange = viewModel::onQueryChange,
-                label = { Text(stringResource(R.string.search_movies)) },
+                label = {
+                    Text(stringResource(if (state.mediaType == MediaType.TV) R.string.search_tv else R.string.search_movies))
+                },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 6.dp),
                 singleLine = true
             )
+
+            // "What's on my services tonight" is usually "…that's a comedy".
+            if (state.tab == MovieCategory.ON_MY_SERVICES && !state.needsServices && !state.isSearchResult) {
+                GenreChips(type = state.mediaType, selected = state.genreId, onSelected = viewModel::onGenreSelected)
+            }
 
             val fatalError = state.fatalError
             PullToRefreshBox(
@@ -130,6 +157,9 @@ fun DiscoverScreen(
                                     state.isSearchResult ->
                                         stringResource(R.string.no_results_for, state.query.trim())
 
+                                    state.tab == MovieCategory.ON_MY_SERVICES && state.mediaType == MediaType.TV ->
+                                        stringResource(R.string.no_shows_on_services, countryName(region))
+
                                     state.tab == MovieCategory.ON_MY_SERVICES ->
                                         stringResource(R.string.no_movies_on_services, countryName(region))
 
@@ -147,7 +177,7 @@ fun DiscoverScreen(
                     // grid never leaves composition, and its scroll state would carry over. Keyed
                     // on moviesTab rather than tab, so a fresh grid never lays out the old tab's
                     // rows and then follows one of them down the new list.
-                    else -> key(state.moviesTab, state.isSearchResult) {
+                    else -> key(state.moviesType, state.moviesTab, state.isSearchResult, state.genreId) {
                         MovieGrid(
                             movies = state.movies,
                             watchStates = state.watchStates,
@@ -164,15 +194,57 @@ fun DiscoverScreen(
     }
 }
 
+/** Films or series, as a two-way switch in the top bar. */
 @Composable
-private fun CategoryTabs(selected: MovieCategory, onSelected: (MovieCategory) -> Unit) {
-    val tabs = MovieCategory.entries
+private fun MediaTypeSwitch(selected: MediaType, onSelected: (MediaType) -> Unit, modifier: Modifier = Modifier) {
+    val options = listOf(MediaType.MOVIE to R.string.media_movies, MediaType.TV to R.string.media_tv)
+    SingleChoiceSegmentedButtonRow(modifier = modifier) {
+        options.forEachIndexed { index, (type, label) ->
+            SegmentedButton(
+                selected = type == selected,
+                onClick = { onSelected(type) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                icon = {},
+                label = { Text(stringResource(label), maxLines = 1) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun CategoryTabs(type: MediaType, selected: MovieCategory, onSelected: (MovieCategory) -> Unit) {
+    val tabs = MovieCategory.forType(type)
     PrimaryScrollableTabRow(selectedTabIndex = tabs.indexOf(selected).coerceAtLeast(0), edgePadding = 8.dp) {
         tabs.forEach { tab ->
             Tab(
                 selected = tab == selected,
                 onClick = { onSelected(tab) },
                 text = { Text(text = stringResource(tab.labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun GenreChips(type: MediaType, selected: Int?, onSelected: (Int?) -> Unit) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        item(key = "all") {
+            FilterChip(
+                selected = selected == null,
+                onClick = { onSelected(null) },
+                label = { Text(stringResource(R.string.genre_all)) }
+            )
+        }
+        items(GenreFilter.forType(type), key = { it.name }) { genre ->
+            val id = genre.idFor(type)
+            FilterChip(
+                selected = selected == id,
+                // Tapping the chosen genre again goes back to all of them.
+                onClick = { onSelected(if (selected == id) null else id) },
+                label = { Text(stringResource(genre.labelRes)) }
             )
         }
     }

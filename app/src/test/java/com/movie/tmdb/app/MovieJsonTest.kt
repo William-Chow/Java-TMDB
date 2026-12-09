@@ -48,6 +48,29 @@ class MovieJsonTest {
         assertEquals("Rebecca Ferguson", movie.credits!!.cast!![1].name)
         assertEquals("Lady Jessica", movie.credits!!.cast!![1].character)
         assertEquals(listOf(11), movie.similar!!.results!!.map { it.id })
+        // No recommendations in this payload: "more like this" falls back to similar.
+        assertEquals(listOf(11), movie.related.map { it.id })
+        assertEquals(listOf("Denis Villeneuve"), movie.credits!!.directors.map { it.name })
+    }
+
+    @Test
+    fun `recommendations win over similar, and co-directors are listed once each`() {
+        val json = """
+            {"id": 1,
+             "recommendations": {"results": [{"id": 21, "title": "Blade Runner 2049"}]},
+             "similar": {"results": [{"id": 11, "title": "Arrival"}]},
+             "credits": {"crew": [
+               {"id": 1, "name": "Joel Coen", "job": "Director"},
+               {"id": 2, "name": "Ethan Coen", "job": "Director"},
+               {"id": 2, "name": "Ethan Coen", "job": "Writer"},
+               {"id": 1, "name": "Joel Coen", "job": "Director"}
+             ]}}
+        """.trimIndent()
+
+        val movie = gson.fromJson(json, Movie::class.java)
+
+        assertEquals(listOf(21), movie.related.map { it.id })
+        assertEquals(listOf("Joel Coen", "Ethan Coen"), movie.credits!!.directors.map { it.name })
     }
 
     /** The cast row is keyed on creditId; the person id repeats when one actor plays two parts. */
@@ -102,6 +125,9 @@ class MovieJsonTest {
           "credits": {"cast": [
             {"id": 1, "name": "Timothee Chalamet", "character": "Paul", "profile_path": "/p.jpg"},
             {"id": 2, "name": "Rebecca Ferguson", "character": "Lady Jessica"}
+          ], "crew": [
+            {"id": 3, "name": "Denis Villeneuve", "job": "Director"},
+            {"id": 3, "name": "Denis Villeneuve", "job": "Screenplay"}
           ]},
           "videos": {"results": [
             {"key": "fan1", "site": "YouTube", "type": "Trailer", "official": false},

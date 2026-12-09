@@ -1,9 +1,11 @@
 package com.movie.tmdb.app.ui
 
 import androidx.annotation.StringRes
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.movie.tmdb.app.R
@@ -11,6 +13,7 @@ import com.movie.tmdb.app.TmdbApplication
 import com.movie.tmdb.app.data.ConnectivityChecker
 import com.movie.tmdb.app.data.MovieRepository
 import com.movie.tmdb.app.data.SettingsStore
+import com.movie.tmdb.app.model.MediaType
 import com.movie.tmdb.app.model.Movie
 import com.movie.tmdb.app.model.MovieCategory
 import kotlinx.coroutines.CancellationException
@@ -28,6 +31,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class MovieListUiState(
+    /** Films or series: every tab, the search and the genres follow it. */
+    val mediaType: MediaType = MediaType.MOVIE,
     val tab: MovieCategory = MovieCategory.POPULAR,
     val query: String = "",
     val movies: List<Movie> = emptyList(),
@@ -36,8 +41,10 @@ data class MovieListUiState(
      * little later; until then this still names the old tab, so the grid can tell them apart.
      */
     val moviesTab: MovieCategory = tab,
-    /** Saved movies: id → watched? */
-    val watchStates: Map<Int, Boolean> = emptyMap(),
+    /** Like [moviesTab], for the films/series switch. */
+    val moviesType: MediaType = mediaType,
+    /** Saved titles: [Movie.key] → watched? */
+    val watchStates: Map<String, Boolean> = emptyMap(),
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
     val isLoadingMore: Boolean = false,
@@ -48,37 +55,66 @@ data class MovieListUiState(
     val canLoadMore: Boolean = false,
     val isSearchResult: Boolean = false,
     /** "On my services" before any service was picked: the screen offers the picker instead. */
-    val needsServices: Boolean = false
+    val needsServices: Boolean = false,
+    /** The genre "On my services" is narrowed to (a TMDB genre id), or null for all. */
+    val genreId: Int? = null
 )
 
 /** What the list is currently showing; derived from the selected tab and the search box. */
 private sealed interface Mode {
-    /** [cacheKey] carries the country, language and services, so changing one reloads. */
-    data class Category(val category: MovieCategory, val cacheKey: String) : Mode
-    data class Search(val query: String) : Mode
+    /** [cacheKey] carries the country, language, services and genre, so changing one reloads. */
+    data class Category(
+        val category: MovieCategory,
+        val cacheKey: String,
+        val genreId: Int? = null,
+        val type: MediaType = MediaType.MOVIE
+    ) : Mode
+    data class Search(val query: String, val type: MediaType = MediaType.MOVIE) : Mode
     data object NeedsServices : Mode
 }
+
+/** Which list is picked: films or series, and the tab. */
+private data class Browse(val type: MediaType, val tab: MovieCategory)
 
 @OptIn(FlowPreview::class)
 class MovieListViewModel(
     private val repository: MovieRepository,
     private val connectivity: ConnectivityChecker,
-    private val settings: SettingsStore
+    private val settings: SettingsStore,
+    /** Keeps the tab, search and genre when Android kills the app in the background. */
+    private val savedState: SavedStateHandle
 ) : ViewModel() {
+
+    private val initialType = MediaType.from(savedState.get<String>(KEY_TYPE))
 
     /** Someone who told us their services wants those first; everyone else starts on Popular. */
     private val initialTab =
-        if (settings.serviceIds.value.isEmpty()) MovieCategory.POPULAR else MovieCategory.ON_MY_SERVICES
+        savedState.get<String>(KEY_TAB)?.let { name -> MovieCategory.entries.firstOrNull { it.name == name } }
+            ?.counterpartFor(initialType)
+            ?: if (settings.serviceIds.value.isEmpty()) MovieCategory.POPULAR else MovieCategory.ON_MY_SERVICES
 
-    private val _uiState = MutableStateFlow(MovieListUiState(tab = initialTab, moviesTab = initialTab))
+    private val initialQuery = savedState.get<String>(KEY_QUERY).orEmpty()
+    private val initialGenre = savedState.get<Int>(KEY_GENRE)
+
+    private val _uiState = MutableStateFlow(
+        MovieListUiState(
+            mediaType = initialType,
+            moviesType = initialType,
+            tab = initialTab,
+            moviesTab = initialTab,
+            query = initialQuery,
+            genreId = initialGenre
+        )
+    )
     val uiState = _uiState.asStateFlow()
 
     /** Failures that happen while results are already on screen; surfaced as a snackbar. */
     private val _messages = Channel<Int>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
 
-    private val tabs = MutableStateFlow(initialTab)
-    private val queries = MutableStateFlow("")
+    private val tabs = MutableStateFlow(Browse(initialType, initialTab))
+    private val queries = MutableStateFlow(initialQuery)
+    private val genres = MutableStateFlow(initialGenre)
 
     private var mode: Mode = Mode.NeedsServices
     private var page = 1
@@ -104,11 +140,13 @@ class MovieListViewModel(
                 .debounce { if (it.isEmpty()) 0L else SEARCH_DEBOUNCE_MS }
                 .distinctUntilChanged()
 
-            combine(tabs, searchTerms, settings.region, settings.serviceIds) { tab, term, _, services ->
+            combine(tabs, searchTerms, settings.region, settings.serviceIds, genres) { (type, tab), term, _, services, genre ->
                 when {
-                    term.isNotEmpty() -> Mode.Search(term)
+                    term.isNotEmpty() -> Mode.Search(term, type)
                     tab == MovieCategory.ON_MY_SERVICES && services.isEmpty() -> Mode.NeedsServices
-                    else -> Mode.Category(tab, repository.cacheKey(tab))
+                    tab == MovieCategory.ON_MY_SERVICES ->
+                        Mode.Category(tab, repository.cacheKey(tab, genre, type), genre, type)
+                    else -> Mode.Category(tab, repository.cacheKey(tab, type = type), type = type)
                 }
             }
                 .distinctUntilChanged()
@@ -119,11 +157,32 @@ class MovieListViewModel(
     fun onQueryChange(query: String) {
         _uiState.update { it.copy(query = query) }
         queries.value = query
+        savedState[KEY_QUERY] = query
     }
 
     fun onTabSelected(tab: MovieCategory) {
         _uiState.update { it.copy(tab = tab) }
-        tabs.value = tab
+        tabs.update { it.copy(tab = tab) }
+        savedState[KEY_TAB] = tab.name
+    }
+
+    /** Switches between films and series, landing on the matching tab; genres start over. */
+    fun onMediaTypeSelected(type: MediaType) {
+        if (type == _uiState.value.mediaType) return
+        val tab = _uiState.value.tab.counterpartFor(type)
+        _uiState.update { it.copy(mediaType = type, tab = tab, genreId = null) }
+        genres.value = null
+        tabs.value = Browse(type, tab)
+        savedState[KEY_TYPE] = type.path
+        savedState[KEY_TAB] = tab.name
+        savedState[KEY_GENRE] = null
+    }
+
+    /** Narrows "On my services" to one genre; null shows every genre again. */
+    fun onGenreSelected(genreId: Int?) {
+        _uiState.update { it.copy(genreId = genreId) }
+        genres.value = genreId
+        savedState[KEY_GENRE] = genreId
     }
 
     fun retry() = switchTo(mode)
@@ -163,12 +222,14 @@ class MovieListViewModel(
                 val more = when (current) {
                     is Mode.Category -> {
                         // Written through to Room; the cache Flow delivers the new rows.
-                        totalPages = repository.loadCategoryPage(current.category, current.cacheKey, next)
+                        totalPages = repository.loadCategoryPage(
+                            current.category, current.cacheKey, next, current.genreId, current.type
+                        )
                         emptyList()
                     }
 
                     is Mode.Search -> {
-                        val result = repository.search(current.query, next)
+                        val result = repository.search(current.query, next, current.type)
                         totalPages = result.totalPages
                         result.results.orEmpty()
                     }
@@ -179,7 +240,7 @@ class MovieListViewModel(
                 page = next
                 _uiState.update {
                     it.copy(
-                        movies = if (more.isEmpty()) it.movies else (it.movies + more).distinctBy(Movie::id),
+                        movies = if (more.isEmpty()) it.movies else (it.movies + more).distinctBy(Movie::key),
                         isLoadingMore = false,
                         canLoadMore = next < totalPages
                     )
@@ -217,6 +278,7 @@ class MovieListViewModel(
                 it.copy(
                     movies = emptyList(),
                     moviesTab = MovieCategory.ON_MY_SERVICES,
+                    moviesType = it.mediaType,
                     isLoading = false,
                     isRefreshing = false
                 )
@@ -226,14 +288,14 @@ class MovieListViewModel(
                 // Room is the source of truth here, so cached rows paint before the network answers.
                 observeJob = viewModelScope.launch {
                     repository.observeCategory(next.cacheKey).collect { cached ->
-                        _uiState.update { it.copy(movies = cached, moviesTab = next.category) }
+                        _uiState.update { it.copy(movies = cached, moviesTab = next.category, moviesType = next.type) }
                     }
                 }
                 startFirstPage(next, refreshing = false)
             }
 
             is Mode.Search -> {
-                _uiState.update { it.copy(movies = emptyList(), moviesTab = it.tab) }
+                _uiState.update { it.copy(movies = emptyList(), moviesTab = it.tab, moviesType = next.type) }
                 startFirstPage(next, refreshing = false)
             }
         }
@@ -278,7 +340,7 @@ class MovieListViewModel(
         try {
             when (target) {
                 is Mode.Category -> {
-                    totalPages = repository.loadCategoryPage(target.category, target.cacheKey, 1)
+                    totalPages = repository.loadCategoryPage(target.category, target.cacheKey, 1, target.genreId, target.type)
                     if (target != mode) return
                     _uiState.update {
                         it.copy(isLoading = false, isRefreshing = false, fatalError = null, canLoadMore = 1 < totalPages)
@@ -286,12 +348,12 @@ class MovieListViewModel(
                 }
 
                 is Mode.Search -> {
-                    val result = repository.search(target.query, 1)
+                    val result = repository.search(target.query, 1, target.type)
                     if (target != mode) return
                     totalPages = result.totalPages
                     _uiState.update {
                         it.copy(
-                            movies = result.results.orEmpty().distinctBy(Movie::id),
+                            movies = result.results.orEmpty().distinctBy(Movie::key),
                             isLoading = false,
                             isRefreshing = false,
                             fatalError = null,
@@ -344,10 +406,20 @@ class MovieListViewModel(
         const val MIN_QUERY_LENGTH = 2
         const val SEARCH_DEBOUNCE_MS = 300L
 
+        private const val KEY_TAB = "tab"
+        private const val KEY_QUERY = "query"
+        private const val KEY_GENRE = "genre"
+        private const val KEY_TYPE = "type"
+
         val Factory = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as TmdbApplication
-                MovieListViewModel(app.container.repository, app.container.connectivity, app.container.settings)
+                MovieListViewModel(
+                    app.container.repository,
+                    app.container.connectivity,
+                    app.container.settings,
+                    createSavedStateHandle()
+                )
             }
         }
     }

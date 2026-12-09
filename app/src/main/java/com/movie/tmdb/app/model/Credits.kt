@@ -4,7 +4,27 @@ import com.google.gson.annotations.SerializedName
 
 data class Credits(
     @SerializedName("cast")
-    val cast: List<CastMember>? = null
+    val cast: List<CastMember>? = null,
+
+    @SerializedName("crew")
+    val crew: List<CrewMember>? = null
+) {
+    /** Directors in billing order, without duplicates (co-directors are common). */
+    val directors: List<CrewMember>
+        get() = crew.orEmpty()
+            .filter { it.job.equals("Director", ignoreCase = true) && !it.name.isNullOrBlank() }
+            .distinctBy { it.id }
+}
+
+data class CrewMember(
+    @SerializedName("id")
+    val id: Int = 0,
+
+    @SerializedName("name")
+    val name: String? = null,
+
+    @SerializedName("job")
+    val job: String? = null
 )
 
 data class CastMember(

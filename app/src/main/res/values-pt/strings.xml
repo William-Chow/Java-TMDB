@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="nav_discover">Descobrir</string>
     <string name="nav_watchlist">Minha lista</string>
     <string name="nav_more">Mais</string>
@@ -10,10 +10,10 @@
     <string name="category_upcoming">Em breve</string>
     <string name="category_top_rated">Mais bem avaliados</string>
     <string name="services_prompt_title">O que dá para assistir hoje à noite no %1$s?</string>
-    <string name="services_prompt_body">Escolha os serviços de streaming que você assina e esta aba mostra os filmes que eles têm agora.</string>
+    <string name="services_prompt_body">Escolha os serviços de streaming que você assina e esta aba mostra o que eles têm agora.</string>
     <string name="choose_services">Escolher meus serviços</string>
     <string name="no_results_for">Nenhum resultado para \"%1$s\"</string>
-    <string name="no_movies">Nenhum filme para mostrar</string>
+    <string name="no_movies">Nada para mostrar</string>
     <string name="no_movies_on_services">Seus serviços não têm filmes para %1$s agora. Tente adicionar outro serviço em Mais.</string>
     <string name="poster_of">Pôster de %1$s</string>
     <string name="press_back_again">Toque em voltar de novo para sair.</string>
@@ -26,14 +26,13 @@
     <string name="mark_unwatched">Voltar para Para ver</string>
     <string name="watched">Visto</string>
     <string name="pick_for_me">Escolha por mim</string>
-    <string name="empty_to_watch">Nada salvo ainda. Toque no marcador de qualquer filme: você vê onde ele está disponível no %1$s e recebe um aviso quando ele chegar a um serviço.</string>
-    <string name="empty_watched">Os filmes que você marcar como vistos aparecem aqui.</string>
-    <string name="browse_movies">Explorar filmes</string>
+    <string name="empty_to_watch">Nada salvo ainda. Toque no marcador de qualquer filme ou série: você vê onde está disponível no %1$s e recebe um aviso quando chegar a um serviço.</string>
+    <string name="empty_watched">Os filmes e séries que você marcar como vistos aparecem aqui.</string>
+    <string name="browse_movies">Explorar</string>
     <string name="badge_on_my_services">No %1$s</string>
     <string name="badge_streaming_on">No streaming: %1$s</string>
     <string name="badge_not_streaming">Ainda não está no streaming no %1$s</string>
     <string name="saved_snackbar">Salvo. Vamos avisar quando chegar ao streaming no %1$s.</string>
-    <string name="movie_details">Detalhes do filme</string>
     <string name="back">Voltar</string>
     <string name="share_movie">Compartilhar</string>
     <string name="where_to_watch">Onde assistir no %1$s</string>
@@ -45,15 +44,16 @@
     <string name="not_streaming_yet">Ainda não está em nenhum serviço de streaming no %1$s.</string>
     <string name="will_notify">Vamos avisar quando estiver.</string>
     <string name="section_cast">Elenco</string>
-    <string name="section_similar">Filmes parecidos</string>
+    <string name="section_similar">Mais como este</string>
     <string name="watch_trailer">Ver trailer</string>
     <string name="no_trailer_app">Nenhum app disponível para abrir o trailer.</string>
     <string name="runtime_minutes">%1$d min</string>
     <string name="released_on">Lançamento: %1$s</string>
+    <string name="coming_on">Chega em %1$s</string>
     <string name="rating_format">%1$.1f / 10 (%2$d votos)</string>
     <string name="share_streaming">%1$s está no %2$s no %3$s.</string>
     <string name="share_plain">Você já viu %1$s?</string>
-    <string name="share_movie_text">%1$s\n%2$s\n\nAchei com o Layar, uma lista de filmes grátis: %3$s</string>
+    <string name="share_movie_text">%1$s\n%2$s\n\nAchei com o Layar, uma lista grátis de filmes e séries: %3$s</string>
     <string name="section_where_you_watch">Onde você assiste</string>
     <string name="setting_country">País</string>
     <string name="search_country">Buscar países</string>
@@ -64,21 +64,21 @@
     <string name="search_services">Buscar serviços</string>
     <string name="section_alerts">Avisos</string>
     <string name="setting_alerts">Avisos de streaming</string>
-    <string name="setting_alerts_summary">Avisar quando um filme da minha lista chegar ao streaming no %1$s</string>
+    <string name="setting_alerts_summary">Avisar quando algo da minha lista chegar ao streaming no %1$s</string>
     <string name="setting_alerts_blocked">As notificações do Layar estão bloqueadas. Toque para permitir.</string>
     <string name="section_app">Layar</string>
     <string name="share_app">Compartilhar o Layar</string>
     <string name="share_app_summary">Mande para quem assiste filmes com você</string>
-    <string name="share_app_text">Uso o Layar para manter minha lista de filmes e ver onde eles estão no streaming. É grátis: %1$s</string>
+    <string name="share_app_text">Uso o Layar para manter minha lista de filmes e séries e ver onde estão no streaming. É grátis: %1$s</string>
     <string name="rate_app">Avaliar no Google Play</string>
     <string name="privacy_policy">Política de privacidade</string>
     <string name="about_title">Sobre o Layar %1$s</string>
-    <string name="tmdb_source">As informações e imagens dos filmes vêm do TMDB.</string>
+    <string name="tmdb_source">As informações e imagens de filmes e séries vêm do TMDB.</string>
     <string name="justwatch_notice">As informações de onde assistir são fornecidas pelo JustWatch.</string>
     <string name="justwatch_short">Dados de streaming do JustWatch</string>
     <string name="about_independent">O Layar é um app grátis e independente, sem anúncios. Sua lista fica no seu celular.</string>
     <string name="alerts_channel_name">Avisos de streaming</string>
-    <string name="alerts_channel_description">Quando um filme da sua lista chega ao streaming no seu país</string>
+    <string name="alerts_channel_description">Quando um filme ou série da sua lista chega ao streaming no seu país</string>
     <string name="alert_title">Já no streaming: %1$s</string>
     <string name="alert_text">No %1$s, no %2$s</string>
     <string name="retry">Tentar de novo</string>
@@ -92,5 +92,166 @@
         <item quantity="one">%1$d serviço</item>
         <item quantity="many">%1$d serviços</item>
         <item quantity="other">%1$d serviços</item>
+    </plurals>
+
+    <!-- 6.1 -->
+    <string name="report_on_tmdb">Viu um erro? Corrija no TMDB</string>
+    <string name="genre_all">Todos</string>
+    <string name="genre_action">Ação</string>
+    <string name="genre_comedy">Comédia</string>
+    <string name="genre_drama">Drama</string>
+    <string name="genre_thriller">Suspense</string>
+    <string name="genre_horror">Terror</string>
+    <string name="genre_romance">Romance</string>
+    <string name="genre_science_fiction">Ficção científica</string>
+    <string name="genre_animation">Animação</string>
+    <string name="genre_family">Família</string>
+    <string name="genre_documentary">Documentário</string>
+    <plurals name="badge_checked_days_ago">
+        <item quantity="one">Verificado há %1$d dia</item>
+        <item quantity="many">Verificado há %1$d dias</item>
+        <item quantity="other">Verificado há %1$d dias</item>
+    </plurals>
+    <string name="import_from_other_apps">Importar do IMDb ou Letterboxd</string>
+    <string name="section_your_list">Sua lista</string>
+    <string name="import_list">Importar uma lista</string>
+    <string name="import_list_summary">Do IMDb, Letterboxd ou um backup do Layar (CSV ou zip)</string>
+    <string name="export_list">Exportar minha lista</string>
+    <string name="export_list_summary">Salve em um arquivo CSV para guardar ou abrir em qualquer lugar</string>
+    <string name="import_title">Importar</string>
+    <string name="import_reading">Lendo o arquivo…</string>
+    <string name="import_progress">Encontrando títulos: %1$d de %2$d</string>
+    <string name="import_done_title">Importação concluída</string>
+    <string name="import_not_recognised">Esse arquivo não parece uma lista do IMDb, Letterboxd ou Layar. Exporte sua lista como CSV e escolha esse arquivo.</string>
+    <string name="import_interrupted">A conexão caiu no meio. Importe o mesmo arquivo de novo para terminar; nada é adicionado duas vezes.</string>
+    <plurals name="import_added">
+        <item quantity="one">%1$d adicionado à sua lista</item>
+        <item quantity="many">%1$d adicionados à sua lista</item>
+        <item quantity="other">%1$d adicionados à sua lista</item>
+    </plurals>
+    <plurals name="import_marked_watched">
+        <item quantity="one">%1$d movido para Vistos</item>
+        <item quantity="many">%1$d movidos para Vistos</item>
+        <item quantity="other">%1$d movidos para Vistos</item>
+    </plurals>
+    <plurals name="import_already_saved">
+        <item quantity="one">%1$d já estava na sua lista</item>
+        <item quantity="many">%1$d já estavam na sua lista</item>
+        <item quantity="other">%1$d já estavam na sua lista</item>
+    </plurals>
+    <plurals name="import_unmatched">
+        <item quantity="one">%1$d não encontrado no TMDB:</item>
+        <item quantity="many">%1$d não encontrados no TMDB:</item>
+        <item quantity="other">%1$d não encontrados no TMDB:</item>
+    </plurals>
+    <string name="export_title">Exportar</string>
+    <plurals name="export_done">
+        <item quantity="one">%1$d filme salvo.</item>
+        <item quantity="many">%1$d filmes salvos.</item>
+        <item quantity="other">%1$d filmes salvos.</item>
+    </plurals>
+    <string name="export_failed">Não foi possível salvar o arquivo. Tente de novo.</string>
+
+    <!-- 7.0: series, people, reminders, ratings and stats -->
+    <string name="search_tv">Buscar séries</string>
+    <string name="media_movies">Filmes</string>
+    <string name="media_tv">Séries</string>
+    <string name="category_on_the_air">No ar</string>
+    <string name="no_shows_on_services">Seus serviços não têm séries para %1$s agora. Tente adicionar outro serviço em Mais.</string>
+    <string name="tv_label">Série</string>
+    <string name="rating_stars">%1$.1f de 5 estrelas</string>
+    <string name="genre_crime">Crime</string>
+    <string name="genre_mystery">Mistério</string>
+    <string name="genre_kids">Infantil</string>
+    <string name="genre_reality">Reality</string>
+    <string name="details">Detalhes</string>
+    <string name="label_directed_by">Dirigido por</string>
+    <string name="label_created_by">Criado por</string>
+    <string name="next_episode">Próximo: T%1$d E%2$d em %3$s</string>
+    <string name="episode_minutes">%1$d min por episódio</string>
+    <string name="review_title">O que achou?</string>
+    <string name="review_note">Uma nota para você (opcional)</string>
+    <string name="review_skip">Pular</string>
+    <string name="review_save">Salvar</string>
+    <string name="review_clear">Limpar</string>
+    <string name="rate_n_stars">Dar %1$d de 5</string>
+    <string name="rating_out_of_five">%1$.1f / 5</string>
+    <string name="rate_it">Avaliar</string>
+    <string name="edit_review">Editar</string>
+    <string name="watched_on">Visto em %1$s</string>
+    <string name="section_coming_up">Em breve</string>
+    <string name="release_cinema">Nos cinemas (%1$s): %2$s</string>
+    <string name="release_digital">Para alugar ou comprar: %1$s</string>
+    <string name="release_season">A temporada %1$d começa em %2$s</string>
+    <string name="release_no_season_date">Ainda não há data para a próxima temporada.</string>
+    <string name="reminder_on">Lembrete ativado</string>
+    <string name="remind_me">Me lembrar</string>
+    <string name="remind_me_hint">Você recebe um aviso no dia do lançamento, mesmo com os alertas de streaming desligados.</string>
+    <string name="reminder_set_on">Vamos lembrar você em %1$s.</string>
+    <string name="reminder_set_season">Vamos avisar quando a próxima temporada começar.</string>
+    <string name="reminder_next_season">Próxima temporada</string>
+    <string name="reminders_channel_name">Lembretes de lançamento</string>
+    <string name="reminders_channel_description">No dia em que sai um filme ou temporada que você pediu para lembrar</string>
+    <string name="reminder_cinema">Nos cinemas hoje (%1$s)</string>
+    <string name="reminder_digital">Já para alugar ou comprar (%1$s)</string>
+    <string name="reminder_season">A temporada %1$d começa hoje</string>
+    <string name="reminder_new_season">Uma nova temporada começa hoje</string>
+    <string name="stats_title">Suas estatísticas</string>
+    <string name="stats_summary">O que você assistiu a cada ano, pronto para compartilhar</string>
+    <string name="stats_empty">Nada marcado como visto em %1$d ainda. Os filmes e séries que você marcar como vistos somam aqui.</string>
+    <string name="stats_share">Compartilhar meu ano</string>
+    <string name="stats_share_text">Meu %1$d em filmes e séries, com o Layar: %2$s</string>
+    <string name="stats_card_title">Meu %1$d em filmes e séries</string>
+    <string name="stats_card_footer">Layar · dados do TMDB</string>
+    <string name="stats_top_genres">Gêneros favoritos</string>
+    <string name="stats_top_pick">Meu favorito</string>
+    <string name="stats_favourites">Seus favoritos</string>
+    <string name="person_born">Nasceu em %1$s</string>
+    <string name="person_born_in">Nasceu em %1$s (%2$s)</string>
+    <string name="person_died">Morreu em %1$s</string>
+    <string name="show_more">Mais</string>
+    <string name="show_less">Menos</string>
+    <string name="section_filmography">Filmes e séries</string>
+    <plurals name="seasons_count">
+        <item quantity="one">%1$d temporada</item>
+        <item quantity="many">%1$d temporadas</item>
+        <item quantity="other">%1$d temporadas</item>
+    </plurals>
+    <!-- Shown only for counts above 0, so "one" here is always 1. -->
+    <plurals name="stats_titles_watched" tools:ignore="ImpliedQuantity">
+        <item quantity="one">título visto</item>
+        <item quantity="many">títulos vistos</item>
+        <item quantity="other">títulos vistos</item>
+    </plurals>
+    <plurals name="stats_films">
+        <item quantity="one">%1$d filme</item>
+        <item quantity="many">%1$d filmes</item>
+        <item quantity="other">%1$d filmes</item>
+    </plurals>
+    <plurals name="stats_series">
+        <item quantity="one">%1$d série</item>
+        <item quantity="many">%1$d séries</item>
+        <item quantity="other">%1$d séries</item>
+    </plurals>
+    <!-- Shown only for counts above 0, so "one" here is always 1. -->
+    <plurals name="stats_hours" tools:ignore="ImpliedQuantity">
+        <item quantity="one">hora de filmes</item>
+        <item quantity="many">horas de filmes</item>
+        <item quantity="other">horas de filmes</item>
+    </plurals>
+    <plurals name="stats_average_of">
+        <item quantity="one">média de %1$d avaliação</item>
+        <item quantity="many">média de %1$d avaliações</item>
+        <item quantity="other">média de %1$d avaliações</item>
+    </plurals>
+    <plurals name="stats_missing_runtime">
+        <item quantity="one">%1$d filme não tem duração no TMDB e não entra nas horas.</item>
+        <item quantity="many">%1$d filmes não têm duração no TMDB e não entram nas horas.</item>
+        <item quantity="other">%1$d filmes não têm duração no TMDB e não entram nas horas.</item>
+    </plurals>
+    <plurals name="import_skipped">
+        <item quantity="one">%1$d episódio ou outro item ignorado</item>
+        <item quantity="many">%1$d episódios ou outros itens ignorados</item>
+        <item quantity="other">%1$d episódios ou outros itens ignorados</item>
     </plurals>
 </resources>

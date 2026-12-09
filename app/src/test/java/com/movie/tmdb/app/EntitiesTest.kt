@@ -23,7 +23,8 @@ class EntitiesTest {
         runtime = 120
     )
 
-    private val listFields = movie.copy(tagline = null, runtime = null)
+    /** What a list row keeps: the summary, stamped as a film. */
+    private val listFields = movie.copy(tagline = null, runtime = null, mediaType = "movie")
 
     @Test
     fun `cached rows round-trip the list fields`() {
@@ -42,7 +43,8 @@ class EntitiesTest {
 
         assertEquals(42, entity.id)
         assertEquals(99L, entity.addedAt)
-        assertEquals(listFields, entity.toMovie())
+        // Saved titles also keep the running time, for the stats page.
+        assertEquals(listFields.copy(runtime = 120), entity.toMovie())
     }
 
     @Test

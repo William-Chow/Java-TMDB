@@ -4,7 +4,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- "Now streaming" alerts for films on the watchlist; asked for on the first save. -->
+    <!-- "Now streaming" alerts and release reminders; asked for on the first save or reminder. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- No ads and no ad ID since 6.0; keep any library from adding the permission back. -->
     <uses-permission
@@ -34,6 +34,25 @@
             android:name=".ui.ViewActivity"
             android:exported="false"
             android:parentActivityName=".ui.MainActivity" />
+        <activity
+            android:name=".ui.PersonActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.MainActivity" />
+        <activity
+            android:name=".ui.StatsActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <!-- Hands the stats picture to the share sheet; only the cache's shared/ folder is exposed. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

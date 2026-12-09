@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,11 +35,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -51,6 +55,9 @@ import java.util.Locale
 
 /** TMDB posters are 2:3. */
 private const val POSTER_ASPECT_RATIO = 2f / 3f
+
+/** How faint a watched film's poster is in the browse grids. */
+private const val DIMMED_ALPHA = 0.45f
 
 /** Start fetching the next page while this many items are still below the fold. */
 private const val LOAD_MORE_THRESHOLD = 4
@@ -75,12 +82,33 @@ fun ErrorState(message: String, onRetry: () -> Unit, modifier: Modifier = Modifi
     }
 }
 
-/** Pinning the poster ratio stops the grid from reflowing as images arrive. */
+/**
+ * TMDB image widths, picked for how wide the image is drawn: a grid card is ~150 dp, so w342
+ * covers it on a 3x screen at a third of w500's bytes, which matters on mobile data.
+ */
+enum class ImageSize(val path: String) {
+    /** Cast photos and small rows. */
+    SMALL("w185"),
+    /** Grid cards. */
+    MEDIUM("w342"),
+    /** The poster on a film's own page. */
+    LARGE("w500")
+}
+
+/**
+ * Pinning the poster ratio stops the grid from reflowing as images arrive. A null [title] marks
+ * the image decorative, for cards whose title is already read out below it.
+ */
 @Composable
-fun MoviePoster(posterPath: String?, title: String?, modifier: Modifier = Modifier) {
+fun MoviePoster(
+    posterPath: String?,
+    title: String?,
+    modifier: Modifier = Modifier,
+    size: ImageSize = ImageSize.MEDIUM
+) {
     val fallback = painterResource(R.drawable.ic_no_exist)
     AsyncImage(
-        model = posterPath?.let { "${Utils.IMAGE_URL}$it" },
+        model = posterPath?.let { "${Utils.IMAGE_BASE_URL}${size.path}$it" },
         contentDescription = title?.let { stringResource(R.string.poster_of, it) },
         contentScale = ContentScale.Crop,
         placeholder = painterResource(R.drawable.ic_logo),
@@ -106,22 +134,25 @@ fun ProviderLogo(logoPath: String?, name: String?, size: Dp, modifier: Modifier 
 
 /**
  * A poster with its title below; [action] sits in the top-end corner on a dark disc so it stays
- * visible on any poster, and [extra] adds lines under the title.
+ * visible on any poster, and [extra] adds lines under the title. [dimmed] fades the poster, for
+ * films the user has already watched.
  */
 @Composable
 fun PosterCard(
     movie: Movie,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    dimmed: Boolean = false,
     action: @Composable (() -> Unit)? = null,
     extra: @Composable ColumnScope.() -> Unit = {}
 ) {
     Card(modifier = modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Box {
+            // The title is printed (and read out) below, so the poster itself is decorative.
             MoviePoster(
                 posterPath = movie.posterPath,
-                title = movie.title ?: movie.originalTitle,
-                modifier = Modifier.fillMaxWidth()
+                title = null,
+                modifier = Modifier.fillMaxWidth().alpha(if (dimmed) DIMMED_ALPHA else 1f)
             )
             if (action != null) {
                 Box(
@@ -170,7 +201,7 @@ fun WatchlistToggle(watched: Boolean?, onToggle: () -> Unit) {
 @Composable
 fun MovieGrid(
     movies: List<Movie>,
-    watchStates: Map<Int, Boolean>,
+    watchStates: Map<String, Boolean>,
     isLoadingMore: Boolean,
     loadMoreFailed: Boolean,
     onLoadMore: () -> Unit,
@@ -199,12 +230,23 @@ fun MovieGrid(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize()
     ) {
-        items(movies, key = { it.id }) { movie ->
+        items(movies, key = { it.key }) { movie ->
+            val watched = watchStates[movie.key] == true
             PosterCard(
                 movie = movie,
                 onClick = { onMovieClick(movie) },
-                action = { WatchlistToggle(watched = watchStates[movie.id], onToggle = { onToggleWatchlist(movie) }) },
-                extra = { ReleaseYear(movie) }
+                dimmed = watched,
+                action = { WatchlistToggle(watched = watchStates[movie.key], onToggle = { onToggleWatchlist(movie) }) },
+                extra = {
+                    ReleaseYear(movie)
+                    if (watched) {
+                        Text(
+                            text = stringResource(R.string.watched),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
             )
         }
         if (isLoadingMore) {
@@ -230,17 +272,42 @@ fun MovieGrid(
     }
 }
 
-/** "2026 · ★ 7.8" under a poster, when TMDB has either. */
+/** "2026 · ★ 7.8" under a poster (with "TV" first for a series), when TMDB has either. */
 @Composable
 fun ReleaseYear(movie: Movie) {
     val year = movie.releaseDate?.take(4)?.takeIf { it.length == 4 }
     val rating = movie.voteAverage?.takeIf { it > 0 && movie.voteCount > 0 }
-    val text = listOfNotNull(year, rating?.let { "★ %.1f".format(Locale.getDefault(), it) }).joinToString(" · ")
+    val series = if (movie.isTv) stringResource(R.string.tv_label) else null
+    val text = listOfNotNull(series, year, rating?.let { "★ %.1f".format(Locale.getDefault(), it) }).joinToString(" · ")
     if (text.isNotEmpty()) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+/**
+ * The user's own rating as five stars, in halves: [halfStars] 1 (½★) to 10 (★★★★★). Read out as
+ * "4.5 of 5 stars" rather than five icons.
+ */
+@Composable
+fun RatingStars(halfStars: Int, modifier: Modifier = Modifier, size: Dp = 14.dp) {
+    val description = stringResource(R.string.rating_stars, halfStars / 2.0)
+    Row(modifier = modifier.clearAndSetSemantics { contentDescription = description }) {
+        for (star in 1..5) {
+            val icon = when {
+                halfStars >= star * 2 -> R.drawable.ic_star
+                halfStars == star * 2 - 1 -> R.drawable.ic_star_half
+                else -> R.drawable.ic_star_border
+            }
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(size)
+            )
+        }
     }
 }

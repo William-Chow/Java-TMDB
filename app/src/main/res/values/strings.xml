@@ -14,10 +14,10 @@
     <string name="category_upcoming">Coming soon</string>
     <string name="category_top_rated">Top rated</string>
     <string name="services_prompt_title">What can you watch tonight in %1$s?</string>
-    <string name="services_prompt_body">Pick the streaming services you pay for, and this tab shows the films they carry right now.</string>
+    <string name="services_prompt_body">Pick the streaming services you pay for, and this tab shows what they carry right now.</string>
     <string name="choose_services">Choose my services</string>
     <string name="no_results_for">No results for \"%1$s\"</string>
-    <string name="no_movies">No movies to show</string>
+    <string name="no_movies">Nothing to show</string>
     <string name="no_movies_on_services">Your services list no films for %1$s right now. Try adding another service in More.</string>
     <string name="poster_of">Poster of %1$s</string>
     <string name="press_back_again">Press back again to leave the app.</string>
@@ -32,16 +32,15 @@
     <string name="mark_unwatched">Move back to To watch</string>
     <string name="watched">Watched</string>
     <string name="pick_for_me">Pick for me</string>
-    <string name="empty_to_watch">Nothing saved yet. Tap the bookmark on any film: you\'ll see where it streams in %1$s, and get a note when it arrives on a service.</string>
-    <string name="empty_watched">Films you mark as watched show up here.</string>
-    <string name="browse_movies">Browse films</string>
+    <string name="empty_to_watch">Nothing saved yet. Tap the bookmark on any film or series: you\'ll see where it streams in %1$s, and get a note when it arrives on a service.</string>
+    <string name="empty_watched">Films and series you mark as watched show up here.</string>
+    <string name="browse_movies">Browse</string>
     <string name="badge_on_my_services">On %1$s</string>
     <string name="badge_streaming_on">Streaming on %1$s</string>
     <string name="badge_not_streaming">Not streaming in %1$s yet</string>
     <string name="saved_snackbar">Saved. We\'ll let you know when it starts streaming in %1$s.</string>
 
     <!-- Movie details -->
-    <string name="movie_details">Movie details</string>
     <string name="back">Back</string>
     <string name="share_movie">Share</string>
     <string name="where_to_watch">Where to watch in %1$s</string>
@@ -53,15 +52,16 @@
     <string name="not_streaming_yet">Not on any streaming service in %1$s yet.</string>
     <string name="will_notify">We\'ll tell you when it is.</string>
     <string name="section_cast">Cast</string>
-    <string name="section_similar">Similar movies</string>
+    <string name="section_similar">More like this</string>
     <string name="watch_trailer">Watch trailer</string>
     <string name="no_trailer_app">No app available to open the trailer.</string>
     <string name="runtime_minutes">%1$d min</string>
     <string name="released_on">Released %1$s</string>
+    <string name="coming_on">Coming %1$s</string>
     <string name="rating_format">%1$.1f / 10 (%2$d votes)</string>
     <string name="share_streaming">%1$s is streaming on %2$s in %3$s.</string>
     <string name="share_plain">Have you seen %1$s?</string>
-    <string name="share_movie_text">%1$s\n%2$s\n\nFound with Layar, a free movie watchlist: %3$s</string>
+    <string name="share_movie_text">%1$s\n%2$s\n\nFound with Layar, a free movie &amp; TV watchlist: %3$s</string>
 
     <!-- More -->
     <string name="section_where_you_watch">Where you watch</string>
@@ -78,26 +78,26 @@
     <string name="search_services">Search services</string>
     <string name="section_alerts">Alerts</string>
     <string name="setting_alerts">Streaming alerts</string>
-    <string name="setting_alerts_summary">Notify me when a film on my watchlist starts streaming in %1$s</string>
+    <string name="setting_alerts_summary">Notify me when something on my watchlist starts streaming in %1$s</string>
     <string name="setting_alerts_blocked">Notifications are blocked for Layar. Tap to allow them.</string>
     <string name="section_app">Layar</string>
     <string name="share_app">Share Layar</string>
     <string name="share_app_summary">Send it to the friends you watch films with</string>
-    <string name="share_app_text">I use Layar to keep a movie watchlist and see where films stream. It\'s free: %1$s</string>
+    <string name="share_app_text">I use Layar to keep a movie and TV watchlist and see where things stream. It\'s free: %1$s</string>
     <string name="rate_app">Rate on Google Play</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="about_title">About Layar %1$s</string>
     <string name="tmdb_name" translatable="false">The Movie Database (TMDB)</string>
     <!-- Wording required by TMDB's API terms, section 3: shown verbatim in every language. -->
     <string name="tmdb_notice" translatable="false">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</string>
-    <string name="tmdb_source">Film information and images come from TMDB.</string>
+    <string name="tmdb_source">Film and TV information and images come from TMDB.</string>
     <string name="justwatch_notice">Where-to-watch information is provided by JustWatch.</string>
     <string name="justwatch_short">Streaming data from JustWatch</string>
     <string name="about_independent">Layar is a free, independent app with no ads. Your watchlist stays on your phone.</string>
 
     <!-- Alerts -->
     <string name="alerts_channel_name">Streaming alerts</string>
-    <string name="alerts_channel_description">When a film on your watchlist starts streaming in your country</string>
+    <string name="alerts_channel_description">When a film or series on your watchlist starts streaming in your country</string>
     <string name="alert_title">Now streaming: %1$s</string>
     <string name="alert_text">On %1$s in %2$s</string>
 
@@ -111,4 +111,149 @@
     <string name="error_no_internet">No internet connection. Please try again.</string>
     <string name="error_network">Network problem. Please try again.</string>
     <string name="error_generic">Something went wrong. Please try again later.</string>
+
+    <!-- 6.1 -->
+    <string name="report_on_tmdb">Spotted a mistake? Fix it on TMDB</string>
+    <string name="genre_all">All</string>
+    <string name="genre_action">Action</string>
+    <string name="genre_comedy">Comedy</string>
+    <string name="genre_drama">Drama</string>
+    <string name="genre_thriller">Thriller</string>
+    <string name="genre_horror">Horror</string>
+    <string name="genre_romance">Romance</string>
+    <string name="genre_science_fiction">Sci-fi</string>
+    <string name="genre_animation">Animation</string>
+    <string name="genre_family">Family</string>
+    <string name="genre_documentary">Documentary</string>
+    <plurals name="badge_checked_days_ago">
+        <item quantity="one">Checked %1$d day ago</item>
+        <item quantity="other">Checked %1$d days ago</item>
+    </plurals>
+    <string name="import_from_other_apps">Import from IMDb or Letterboxd</string>
+    <string name="section_your_list">Your watchlist</string>
+    <string name="import_list">Import a list</string>
+    <string name="import_list_summary">From IMDb, Letterboxd or a Layar backup (CSV or zip)</string>
+    <string name="export_list">Export my watchlist</string>
+    <string name="export_list_summary">Save it as a CSV file you can keep or open anywhere</string>
+    <string name="import_title">Import</string>
+    <string name="import_reading">Reading the file…</string>
+    <string name="import_progress">Matching titles: %1$d of %2$d</string>
+    <string name="import_done_title">Import finished</string>
+    <string name="import_not_recognised">That file doesn\'t look like an IMDb, Letterboxd or Layar list. Export your list as CSV and pick that file.</string>
+    <string name="import_interrupted">The connection dropped part-way. Import the same file again to finish; nothing gets added twice.</string>
+    <plurals name="import_added">
+        <item quantity="one">%1$d added to your list</item>
+        <item quantity="other">%1$d added to your list</item>
+    </plurals>
+    <plurals name="import_marked_watched">
+        <item quantity="one">%1$d moved to Watched</item>
+        <item quantity="other">%1$d moved to Watched</item>
+    </plurals>
+    <plurals name="import_already_saved">
+        <item quantity="one">%1$d was already on your watchlist</item>
+        <item quantity="other">%1$d were already on your watchlist</item>
+    </plurals>
+    <plurals name="import_unmatched">
+        <item quantity="one">%1$d couldn\'t be found on TMDB:</item>
+        <item quantity="other">%1$d couldn\'t be found on TMDB:</item>
+    </plurals>
+    <string name="export_title">Export</string>
+    <plurals name="export_done">
+        <item quantity="one">Saved %1$d film.</item>
+        <item quantity="other">Saved %1$d films.</item>
+    </plurals>
+    <string name="export_failed">Couldn\'t save the file. Please try again.</string>
+
+    <!-- 7.0: series, people, reminders, ratings and stats -->
+    <string name="search_tv">Search TV shows</string>
+    <string name="media_movies">Movies</string>
+    <string name="media_tv">TV shows</string>
+    <string name="category_on_the_air">On the air</string>
+    <string name="no_shows_on_services">Your services list no series for %1$s right now. Try adding another service in More.</string>
+    <string name="tv_label">TV</string>
+    <string name="rating_stars">%1$.1f of 5 stars</string>
+    <string name="genre_crime">Crime</string>
+    <string name="genre_mystery">Mystery</string>
+    <string name="genre_kids">Kids</string>
+    <string name="genre_reality">Reality</string>
+    <string name="details">Details</string>
+    <string name="label_directed_by">Directed by</string>
+    <string name="label_created_by">Created by</string>
+    <string name="next_episode">Next: S%1$d E%2$d on %3$s</string>
+    <string name="episode_minutes">%1$d min per episode</string>
+    <string name="review_title">How was it?</string>
+    <string name="review_note">A note for yourself (optional)</string>
+    <string name="review_skip">Skip</string>
+    <string name="review_save">Save</string>
+    <string name="review_clear">Clear</string>
+    <string name="rate_n_stars">Rate %1$d out of 5</string>
+    <string name="rating_out_of_five">%1$.1f / 5</string>
+    <string name="rate_it">Rate it</string>
+    <string name="edit_review">Edit</string>
+    <string name="watched_on">Watched %1$s</string>
+    <string name="section_coming_up">Coming up</string>
+    <string name="release_cinema">In cinemas in %1$s: %2$s</string>
+    <string name="release_digital">To rent or buy: %1$s</string>
+    <string name="release_season">Season %1$d starts %2$s</string>
+    <string name="release_no_season_date">No date for the next season yet.</string>
+    <string name="reminder_on">Reminder on</string>
+    <string name="remind_me">Remind me</string>
+    <string name="remind_me_hint">Get a notification on release day, even with streaming alerts off.</string>
+    <string name="reminder_set_on">We\'ll remind you on %1$s.</string>
+    <string name="reminder_set_season">We\'ll tell you when the next season starts.</string>
+    <string name="reminder_next_season">Next season</string>
+    <string name="reminders_channel_name">Release reminders</string>
+    <string name="reminders_channel_description">On the day a film or season you asked about comes out</string>
+    <string name="reminder_cinema">In cinemas in %1$s today</string>
+    <string name="reminder_digital">Out to rent or buy in %1$s today</string>
+    <string name="reminder_season">Season %1$d starts today</string>
+    <string name="reminder_new_season">A new season starts today</string>
+    <string name="stats_title">Your stats</string>
+    <string name="stats_summary">What you watched each year, ready to share</string>
+    <string name="stats_empty">Nothing marked as watched in %1$d yet. Films and series you mark as watched add up here.</string>
+    <string name="stats_share">Share my year</string>
+    <string name="stats_share_text">My %1$d in films and TV, from Layar: %2$s</string>
+    <string name="stats_card_title">My %1$d in film &amp; TV</string>
+    <string name="stats_card_footer">Layar · data from TMDB</string>
+    <string name="stats_top_genres">Top genres</string>
+    <string name="stats_top_pick">Top pick</string>
+    <string name="stats_favourites">Your favourites</string>
+    <string name="person_born">Born %1$s</string>
+    <string name="person_born_in">Born %1$s in %2$s</string>
+    <string name="person_died">Died %1$s</string>
+    <string name="show_more">More</string>
+    <string name="show_less">Less</string>
+    <string name="section_filmography">Films and series</string>
+    <plurals name="seasons_count">
+        <item quantity="one">%1$d season</item>
+        <item quantity="other">%1$d seasons</item>
+    </plurals>
+    <plurals name="stats_titles_watched">
+        <item quantity="one">title watched</item>
+        <item quantity="other">titles watched</item>
+    </plurals>
+    <plurals name="stats_films">
+        <item quantity="one">%1$d film</item>
+        <item quantity="other">%1$d films</item>
+    </plurals>
+    <plurals name="stats_series">
+        <item quantity="one">%1$d series</item>
+        <item quantity="other">%1$d series</item>
+    </plurals>
+    <plurals name="stats_hours">
+        <item quantity="one">hour of films</item>
+        <item quantity="other">hours of films</item>
+    </plurals>
+    <plurals name="stats_average_of">
+        <item quantity="one">average of %1$d rating</item>
+        <item quantity="other">average of %1$d ratings</item>
+    </plurals>
+    <plurals name="stats_missing_runtime">
+        <item quantity="one">%1$d film has no running time on TMDB, so it isn\'t in the hours.</item>
+        <item quantity="other">%1$d films have no running time on TMDB, so they aren\'t in the hours.</item>
+    </plurals>
+    <plurals name="import_skipped">
+        <item quantity="one">%1$d episode or other item skipped</item>
+        <item quantity="other">%1$d episodes or other items skipped</item>
+    </plurals>
 </resources>

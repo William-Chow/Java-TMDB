@@ -22,6 +22,9 @@ interface SettingsStore {
 
     /** Android 13+ asks once for the notification permission; we only ask on the first save. */
     var notificationPermissionAsked: Boolean
+
+    /** Google Play's in-app review sheet is offered once, after the user has watched a few films. */
+    var reviewAsked: Boolean
 }
 
 class UserSettings(context: Context) : SettingsStore {
@@ -69,11 +72,16 @@ class UserSettings(context: Context) : SettingsStore {
         get() = prefs.getBoolean(KEY_PERMISSION_ASKED, false)
         set(value) = prefs.edit { putBoolean(KEY_PERMISSION_ASKED, value) }
 
+    override var reviewAsked: Boolean
+        get() = prefs.getBoolean(KEY_REVIEW_ASKED, false)
+        set(value) = prefs.edit { putBoolean(KEY_REVIEW_ASKED, value) }
+
     private companion object {
         const val KEY_REGION = "region"
         const val KEY_SERVICES = "service_ids"
         const val KEY_ALERTS = "alerts_enabled"
         const val KEY_PERMISSION_ASKED = "notification_permission_asked"
+        const val KEY_REVIEW_ASKED = "review_asked"
 
         /** The SIM or network country is where the user actually is; the locale is a guess. */
         fun detectRegion(context: Context): String {

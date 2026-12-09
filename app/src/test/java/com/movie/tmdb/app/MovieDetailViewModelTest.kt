@@ -2,6 +2,7 @@ package com.movie.tmdb.app
 
 import com.movie.tmdb.app.data.ConnectivityChecker
 import com.movie.tmdb.app.data.MovieRepository
+import com.movie.tmdb.app.model.Movie
 import com.movie.tmdb.app.ui.MovieDetailViewModel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -157,15 +158,19 @@ class MovieDetailViewModelTest {
     @Test
     fun `an untranslated overview falls back to English`() = runTest(dispatcherRule.dispatcher.scheduler) {
         language = "es-AR"
-        api.detailResponseIn = { id, lang ->
+        val alien: suspend (Int, String) -> Movie = { id, lang ->
             movie(id, "Alien").copy(overview = if (lang == "es-AR") "" else "In space no one can hear you scream.")
         }
+        api.detailResponseIn = alien
+        api.basicResponseIn = alien
 
         val vm = viewModel()
         vm.load(42)
         advanceUntilIdle()
 
         assertEquals("In space no one can hear you scream.", vm.uiState.value.movie?.overview)
-        assertEquals(listOf(42 to "es-AR", 42 to "en-US"), api.detailCalls)
+        // The full page in Spanish, then only the plain English record for its overview.
+        assertEquals(listOf(42 to "es-AR"), api.detailCalls)
+        assertEquals(listOf(42), api.basicCalls)
     }
 }

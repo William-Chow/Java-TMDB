@@ -22,8 +22,9 @@ android {
         targetSdk 36
         // 6.0 renames the listing to "Layar: Movie Watchlist" and drops AdMob: TMDB's API terms
         // treat ad revenue from their data as commercial use, which needs a paid agreement.
-        versionCode 6
-        versionName "6.0"
+        // 6.1: import/export, per-country service order, genre chips, TMDB six-month cache rule.
+        versionCode 7
+        versionName "7.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -130,7 +131,16 @@ dependencies {
 
     // Daily check that tells the user when a watchlist movie starts streaming in their country
     implementation libs.androidx.work.runtime.ktx
+
+    // Google Play's in-app review sheet, offered once after a few watched films
+    implementation libs.play.review.ktx
     androidTestImplementation libs.androidx.room.testing
 
     debugImplementation libs.androidx.compose.ui.tooling
+}
+// Room's MigrationTestHelper needs kotlinx-serialization 1.8, but the test APK runs on the
+// app's own copy (1.7.3, pulled in by AndroidX). Lift it in debug only; release is unchanged.
+configurations.matching { it.name == 'debugRuntimeClasspath' || it.name == 'debugAndroidTestRuntimeClasspath' }.configureEach {
+    resolutionStrategy.force 'org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1',
+            'org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.8.1'
 }
